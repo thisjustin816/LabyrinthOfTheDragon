@@ -1794,6 +1794,7 @@ static void load_exit(void) {
   if (active_exit.to_floor) {
     execute_on_init = true;
     set_active_floor(active_exit.to_floor);
+    update_map_menu_floor();
   }
 
   active_map = maps + active_exit.to_map;

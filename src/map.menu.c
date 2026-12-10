@@ -161,6 +161,14 @@ void update_map_menu_hp_sp(void) BANKED {
   core.print_fraction(VRAM_WINDOW_XY(0x6, 0x15), player.sp, player.max_sp);
 }
 
+void update_map_menu_floor(void) BANKED {
+  char buf[4];
+  // map_floor_index() is the floor_table index, so it is zero based and the
+  // displayed number is one more.
+  sprintf(buf, "%u", map_floor_index() + 1);
+  core.draw_text(VRAM_WINDOW_XY(0x12, 0x12), buf, 1);
+}
+
 static void update_map_menu_stats(void) {
   char buf[16];
 
@@ -221,10 +229,8 @@ static void update_map_menu_stats(void) {
   // 65118/65118 at the cap), which claims through column 14, and columns 15
   // and 16 stay empty as a separator. floor_table holds eight floors, so the
   // number is always one digit, and drawing it at width 1 keeps it off the
-  // frame in column 19. map_floor_index() is the floor_table index, so it is
-  // zero based and the displayed number is one more.
-  sprintf(buf, "%u", map_floor_index() + 1);
-  core.draw_text(VRAM_WINDOW_XY(0x12, 0x12), buf, 1);
+  // frame in column 19.
+  update_map_menu_floor();
 }
 
 /**
