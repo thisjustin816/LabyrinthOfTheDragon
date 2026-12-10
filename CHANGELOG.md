@@ -120,6 +120,7 @@ Based on the original's main branch as of August 24, 2025: 1.0.5 Alpha, plus its
 ### For developers
 
 - An emulator test suite in `tools/emu` that plays the real ROM with PyBoy, with a test for most of the fixes above, plus static audits and balance scripts.
+- Every pull request and every push to main plays the emulator suites in GitHub Actions, in six parallel jobs on the ROM the build job made, and a release is published only once they pass.
 - A player's manual (`docs/README.md`) and a walkthrough (`docs/walkthrough`) whose maps are drawn from the game's own data by `tools/docs/render_maps.py`.
 - The cartridge header carries the title LABYRINTH and a version byte, both set in the Makefile.
 - Every link fails on a linker overlap or overflow warning, and `tools/romcheck` then checks the ROM's header, checksums, bank sizes, and the work RAM left for the stack, and prints its SHA-256. The release notes carry the hash, and the workflow repeats each build from a clean clone, which must match it byte for byte.
