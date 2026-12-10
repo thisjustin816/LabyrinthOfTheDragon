@@ -59,17 +59,21 @@
  * tile. The head's red is bright in the head's tiles and dull in the face's,
  * which showed as a darker block round the face. Each palette is given a class,
  * and each class a table from the color number a tile holds to the shade that
- * color is closest to: the face's palette is the shades as they are, the head's
- * and the wings' red is one shade darker, and the body's is two.
+ * color is closest to. The dragon's colors, brightest first, are a yellow, a
+ * red, a dark red, a red close to black and the background's black. They fit
+ * four shades by joining the two brightest, the eyes and teeth and the red
+ * highlights, and by joining the near black with the black. The wings and the
+ * head hold their colors as numbers (class 0, the shades as they are), so the
+ * face (class 1) and the body (class 2) are drawn to agree with them.
  */
 static const uint8_t class_shade[3][4] = {
   { 0, 1, 2, 3 },
+  { 0, 0, 1, 2 },
   { 1, 2, 3, 3 },
-  { 2, 3, 3, 3 },
 };
 
 static uint8_t palette_class(uint8_t palette) {
-  if (palette == 2 || palette == 4)
+  if (palette == 1)
     return 1;
   if (palette == 3)
     return 2;
