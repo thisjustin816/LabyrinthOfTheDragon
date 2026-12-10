@@ -34,6 +34,9 @@ GBDK_DEBUG=ON make assets && GBDK_DEBUG=ON make
 tools/emu/.venv/bin/python tools/emu/run_all.py
 ```
 
+`run_all.py --shard K/N` runs every Nth suite from the Kth, which is how the
+GitHub Actions workflow splits them across six jobs.
+
 One suite at a time works the same way, as
 `tools/emu/.venv/bin/python tools/emu/t15_flee.py`. `LOTD_ROM` and `LOTD_NOI`
 point the harness at a ROM and symbol file built somewhere else, and

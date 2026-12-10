@@ -4,12 +4,21 @@
 Each suite boots the ROM from the title screen and plays to whatever it needs;
 a full run of every suite takes about 20 minutes. Exits non-zero if any check
 failed.
+
+`--shard K/N` runs every Nth suite starting from the Kth (1-based), so CI can
+split the suites across N machines: shards 1/N to N/N together run each suite
+once.
 """
 import glob, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SUITES = sorted(glob.glob(os.path.join(HERE, "t*.py")),
                 key=lambda p: int(re.match(r"t(\d+)", os.path.basename(p)).group(1)))
+if "--shard" in sys.argv:
+    k, n = (int(x) for x in sys.argv[sys.argv.index("--shard") + 1].split("/"))
+    if not 1 <= k <= n:
+        sys.exit("--shard K/N needs 1 <= K <= N")
+    SUITES = SUITES[k - 1::n]
 
 total = passed = 0
 failures = []
