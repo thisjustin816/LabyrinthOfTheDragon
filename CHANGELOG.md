@@ -18,6 +18,7 @@ Based on the original's main branch as of August 24, 2025: 1.0.5 Alpha, plus its
 - A warning before the one-way stairs off floor 1.
 - A line of story as a new game begins.
 - A hint sign for floor 4's flame-color puzzle, and a message on floor 6 when only one of the boss door's two levers is pulled.
+- A screen for an original Game Boy, which can't run the game. The cartridge is Game Boy Color only, and on a monochrome console it used to stop on a blank white screen. It now draws the title's dragon, with "Here be dragons! This labyrinth needs a Game Boy Color." across its chest.
 - Sound effects for the 19 abilities that made no sound when they worked ([#40](https://github.com/NesHacker/LabyrinthOfTheDragon/issues/40)). Cleave and Trip Attack sound like the fighter's attack, and Open Palm, Flurry, and Quivering Palm like the monk's strike. Attack spells and Menace play the magic hit, buffs play the powerup sound Evasion uses, and Action Surge plays a sound the game had but never used. An outright kill with Quivering Palm or Disintegrate has a sound of its own, and Trip Attack plays the fail sound against a monster immune to it.
 - Sound effects for lost turns and confused blows, which were silent. A turn lost to paralysis, fear, confusion, being knocked down, or Sleetstorm's ice plays the fail sound, and so do an escape the monsters block and a battle item you keep because it would no longer help. A confused blow plays the melee hit.
 
