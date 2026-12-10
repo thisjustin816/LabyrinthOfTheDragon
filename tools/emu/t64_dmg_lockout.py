@@ -120,21 +120,58 @@ def color_frames():
     return a, b
 
 
+# The face is the one place a color may differ: its yellow is the glow of the
+# breath, its red the teeth and the eyes' outline, and they are drawn apart
+# from the red around them (cells 8..11 of rows 11..14, the eyes in row 11).
+YELLOW = (248, 216, 0)
+RED = (152, 32, 24)
+FACE = (8 * 8, 11 * 8, 12 * 8, 15 * 8)
+EYES = (8 * 8, 11 * 8, 12 * 8, 12 * 8)
+
+
+def inside(box, x, y):
+    return box[0] <= x < box[2] and box[1] <= y < box[3]
+
+
 ca, cb = color_frames()
 shade_of = {}
+face = {"glow": set(), "teeth": set(), "eye_red": set(), "face_base": set()}
 for y in range(7 * 8, PLATE_ROW * 8):
     for x in range(160):
         if 6 * 8 <= x < 14 * 8 and y < 8 * 8:
             continue   # the color title's PRESS START
         c = ca.getpixel((x, y))
-        if c == cb.getpixel((x, y)):
-            shade_of.setdefault(c, set()).add(frame.getpixel((x, y)))
+        if c != cb.getpixel((x, y)):
+            continue
+        d = frame.getpixel((x, y))
+        if inside(FACE, x, y):
+            if c == YELLOW:
+                face["glow"].add(d)
+            elif c == RED:
+                face["eye_red" if inside(EYES, x, y) else "teeth"].add(d)
+            else:
+                face["face_base"].add((c, d))
+        else:
+            shade_of.setdefault(c, set()).add(d)
 split = {c: sorted(v) for c, v in shade_of.items() if len(v) > 1}
 chk("each color of the dragon is one shade", not split, dict(list(split.items())[:3]))
 ordered = sorted(shade_of, key=lum)
 inverted = [(c, d) for i, c in enumerate(ordered) for d in ordered[i + 1:]
             if min(shade_of[d])[0] < min(shade_of[c])[0] and lum(c) < lum(d) - 60]
 chk("a brighter color is never a darker shade", not inverted, inverted[:3])
+
+# The face: the glow is the brightest shade on the screen's dragon and the
+# teeth are drawn in a shade of their own below it, so they show against the
+# glow. The face's own colors stay one shade each, and the eyes' outline uses
+# two shades, which is the dither.
+white = max(p[0] for p in frame.getdata())
+chk("the mouth's glow is white", face["glow"] == {(white,) * 3}, face["glow"])
+chk("the teeth are darker than the glow",
+    face["teeth"] and all(p[0] < white for p in face["teeth"]), face["teeth"])
+chk("the face's other colors are one shade each",
+    len({c for c, _ in face["face_base"]}) == len(face["face_base"]),
+    sorted(face["face_base"])[:4])
+chk("the eyes' outline is dithered", len(face["eye_red"]) == 2, face["eye_red"])
 
 out = os.environ.get("LOTD_SHOTS")
 if out:
