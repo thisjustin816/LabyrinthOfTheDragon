@@ -38,6 +38,12 @@
 #define PLATE_ROW 15
 
 /**
+ * The row of the face's cells that holds the eyes. The rows below it hold the
+ * nose and the mouth.
+ */
+#define EYE_ROW 11
+
+/**
  * Tiles the plate's characters take: the top of the tile numbers, which the
  * picture above the plate never uses. The first is the blank that fills the
  * plate. GLYPH_TILES is the length of `glyphs` in show_color_required.
@@ -61,20 +67,28 @@
  * and each class a table from the color number a tile holds to the shade that
  * color is closest to. The dragon's colors, brightest first, are a yellow, a
  * red, a dark red, a red close to black and the background's black. They fit
- * four shades by joining the two brightest, the eyes and teeth and the red
- * highlights, and by joining the near black with the black. The wings and the
- * head hold their colors as numbers (class 0, the shades as they are), so the
- * face (class 1) and the body (class 2) are drawn to agree with them.
+ * four shades by joining the two brightest, and by joining the near black with
+ * the black. The wings and the head hold their colors as numbers (class 0, the
+ * shades as they are), so the face (class 1) and the body (class 2) are drawn to
+ * agree with them.
+ *
+ * The face is the exception where it must be: its yellow is the glow of the
+ * dragon's breath in the mouth and eyes, and its red is the teeth and the eyes'
+ * outline. The mouth keeps the glow white and draws the red in the face's light
+ * gray, so the teeth show as points cutting into the glow, as they do against
+ * the yellow on the color title. The eyes (class 3) keep the red white on every
+ * other pixel, which shows their outline without a fifth shade.
  */
-static const uint8_t class_shade[3][4] = {
+static const uint8_t class_shade[4][4] = {
   { 0, 1, 2, 3 },
-  { 0, 0, 1, 2 },
+  { 0, 1, 1, 2 },
   { 1, 2, 3, 3 },
+  { 0, 0, 1, 2 },
 };
 
-static uint8_t palette_class(uint8_t palette) {
+static uint8_t palette_class(uint8_t palette, uint8_t y) {
   if (palette == 1)
-    return 1;
+    return y == EYE_ROW ? 3 : 1;
   if (palette == 3)
     return 2;
   return 0;
@@ -84,7 +98,7 @@ static uint8_t palette_class(uint8_t palette) {
  * Redraws a tile's 16 bytes in a class's shades.
  */
 static void shade_tile(uint8_t *data, uint8_t class) {
-  uint8_t r, b, lo, hi, new_lo, new_hi, shade;
+  uint8_t r, b, lo, hi, new_lo, new_hi, color, shade;
   if (class == 0)
     return;
   for (r = 0; r < 8; r++) {
@@ -93,7 +107,12 @@ static void shade_tile(uint8_t *data, uint8_t class) {
     new_lo = 0;
     new_hi = 0;
     for (b = 0; b < 8; b++) {
-      shade = class_shade[class][((lo >> b) & 1) | (((hi >> b) & 1) << 1)];
+      color = ((lo >> b) & 1) | (((hi >> b) & 1) << 1);
+      shade = class_shade[class][color];
+      // The eyes' red outline alternates white and light on a checkerboard,
+      // which reads as a tone between the glow and the face.
+      if (class == 3 && color == 1 && ((b + r) & 1))
+        shade = 1;
       new_lo |= (shade & 1) << b;
       new_hi |= (shade >> 1) << b;
     }
@@ -163,7 +182,7 @@ void show_color_required(void) BANKED {
       y = n / MAP_W;
       id = cell[t * 2];
       flip = cell[t * 2 + 1] & (FLIP_H | FLIP_V);
-      class = palette_class(cell[t * 2 + 1] & 7);
+      class = palette_class(cell[t * 2 + 1] & 7, y);
       if (y >= PLATE_ROW) {
         id = GLYPH_TILE;
       } else if (y == 7 && x >= 6 && x <= 13) {
