@@ -46,12 +46,57 @@
 #define GLYPH_TILE ((uint8_t)(256 - GLYPH_TILES))
 
 /**
- * Where the mirrored copies of tiles go, and how many fit: the picture needs 32
- * mirrors and one tile flipped both ways, and the characters start at
- * GLYPH_TILE.
+ * Where the copies of tiles go, and how many fit. A copy is a tile that a flip
+ * or a different palette's shades make unlike the tile in VRAM: the picture
+ * needs 35, and the characters start at GLYPH_TILE.
  */
-#define FIRST_MIRROR_TILE 181
-#define MAX_MIRRORS 40
+#define FIRST_COPY_TILE 181
+#define MAX_COPIES (GLYPH_TILE - FIRST_COPY_TILE)
+
+/**
+ * The title paints the dragon with several color palettes, and a monochrome
+ * console has one, so a color number would draw as the same shade in every
+ * tile. The head's red is bright in the head's tiles and dull in the face's,
+ * which showed as a darker block round the face. Each palette is given a class,
+ * and each class a table from the color number a tile holds to the shade that
+ * color is closest to: the face's palette is the shades as they are, the head's
+ * and the wings' red is one shade darker, and the body's is two.
+ */
+static const uint8_t class_shade[3][4] = {
+  { 0, 1, 2, 3 },
+  { 1, 2, 3, 3 },
+  { 2, 3, 3, 3 },
+};
+
+static uint8_t palette_class(uint8_t palette) {
+  if (palette == 2 || palette == 4)
+    return 1;
+  if (palette == 3)
+    return 2;
+  return 0;
+}
+
+/**
+ * Redraws a tile's 16 bytes in a class's shades.
+ */
+static void shade_tile(uint8_t *data, uint8_t class) {
+  uint8_t r, b, lo, hi, new_lo, new_hi, shade;
+  if (class == 0)
+    return;
+  for (r = 0; r < 8; r++) {
+    lo = data[r * 2];
+    hi = data[r * 2 + 1];
+    new_lo = 0;
+    new_hi = 0;
+    for (b = 0; b < 8; b++) {
+      shade = class_shade[class][((lo >> b) & 1) | (((hi >> b) & 1) << 1)];
+      new_lo |= (shade & 1) << b;
+      new_hi |= (shade >> 1) << b;
+    }
+    data[r * 2] = new_lo;
+    data[r * 2 + 1] = new_hi;
+  }
+}
 
 /**
  * Where a background tile number lives in VRAM. Numbers 0 to 127 are at $9000,
@@ -81,14 +126,16 @@ void show_color_required(void) BANKED {
     "This labyrinth needs",
     "a Game Boy Color.",
   };
-  uint8_t mirror_tile[MAX_MIRRORS];
-  uint8_t mirror_flip[MAX_MIRRORS];
-  uint8_t mirrors = 0;
+  uint8_t copy_tile[MAX_COPIES];
+  uint8_t copy_flip[MAX_COPIES];
+  uint8_t copy_class[MAX_COPIES];
+  uint8_t copies = 0;
+  uint8_t claim[224];
   uint8_t cell[BYTES_PER_TILE];
   uint8_t tile[BYTES_PER_TILE];
   uint8_t row[MAP_W];
   uint16_t n;
-  uint8_t x, y, i, j, t, id, flip;
+  uint8_t x, y, i, j, t, id, flip, class;
 
   DISPLAY_OFF;
   BGP_REG = LOCKOUT_BGP;
@@ -97,10 +144,13 @@ void show_color_required(void) BANKED {
   core.load_tiles(&title_tiles, (uint8_t *)0x9000, 0, 128);
   core.load_tiles(&title_tiles, (uint8_t *)0x8800, 128, 96);
 
-  // The picture's tile numbers and flips. The map is read through the tile
-  // loader, 8 cells at a time. A cell the monochrome console can't flip gets a
-  // mirrored copy of its tile, the plate's rows get a blank, and the title's
-  // PRESS START is left out.
+  // The picture's tile numbers. The map is read through the tile loader, 8
+  // cells at a time. A tile keeps its number for the first class that draws it
+  // unflipped, and any other use (flipped, or in another class's shades) gets
+  // a copy. The plate's rows get a blank, and the title's PRESS START is left
+  // out.
+  for (i = 0; i < 224; i++)
+    claim[i] = 0xFF;
   for (i = 0; i < MAP_CELLS / 8; i++) {
     core.load_tiles(&title_map, cell, i, 1);
     for (t = 0; t < 8; t++) {
@@ -109,37 +159,47 @@ void show_color_required(void) BANKED {
       y = n / MAP_W;
       id = cell[t * 2];
       flip = cell[t * 2 + 1] & (FLIP_H | FLIP_V);
+      class = palette_class(cell[t * 2 + 1] & 7);
       if (y >= PLATE_ROW) {
         id = GLYPH_TILE;
       } else if (y == 7 && x >= 6 && x <= 13) {
         id = 0;
-      } else if (flip) {
-        for (j = 0; j < mirrors; j++)
-          if (mirror_tile[j] == id && mirror_flip[j] == flip)
+      } else if (!flip && (claim[id] == 0xFF || claim[id] == class)) {
+        claim[id] = class;
+      } else {
+        for (j = 0; j < copies; j++)
+          if (copy_tile[j] == id && copy_flip[j] == flip
+              && copy_class[j] == class)
             break;
-        if (j == mirrors) {
-          mirror_tile[j] = id;
-          mirror_flip[j] = flip;
-          mirrors++;
+        if (j == copies) {
+          copy_tile[j] = id;
+          copy_flip[j] = flip;
+          copy_class[j] = class;
+          copies++;
         }
-        id = FIRST_MIRROR_TILE + j;
+        id = FIRST_COPY_TILE + j;
       }
       set_bkg_tile_xy(x, y, id);
     }
   }
 
-  for (j = 0; j < mirrors; j++) {
-    core.load_tiles(&title_tiles, cell, mirror_tile[j], 1);
+  for (i = 0; i < 224; i++)
+    if (claim[i] != 0xFF)
+      shade_tile(tile_vram(i), claim[i]);
+
+  for (j = 0; j < copies; j++) {
+    core.load_tiles(&title_tiles, cell, copy_tile[j], 1);
     for (i = 0; i < 8; i++) {
-      t = (mirror_flip[j] & FLIP_V) ? 7 - i : i;
+      t = (copy_flip[j] & FLIP_V) ? 7 - i : i;
       tile[i * 2] = cell[t * 2];
       tile[i * 2 + 1] = cell[t * 2 + 1];
-      if (mirror_flip[j] & FLIP_H) {
+      if (copy_flip[j] & FLIP_H) {
         tile[i * 2] = reverse_bits(tile[i * 2]);
         tile[i * 2 + 1] = reverse_bits(tile[i * 2 + 1]);
       }
     }
-    set_bkg_data(FIRST_MIRROR_TILE + j, 1, tile);
+    shade_tile(tile, copy_class[j]);
+    set_bkg_data(FIRST_COPY_TILE + j, 1, tile);
   }
 
   for (i = 0; glyphs[i]; i++)

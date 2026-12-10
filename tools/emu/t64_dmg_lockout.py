@@ -90,14 +90,51 @@ chk("no PRESS START on the plate screen", len({p for p in box.getdata()}) == 1)
 
 # The dragon's wings: the outer columns of the right half mirror the left
 # half. The art itself differs at ten pixels, read from the same region of the
-# stock ROM's color title in PyBoy 2.7.0, so those are allowed and no others.
+# stock ROM's color title in PyBoy 2.7.0, so those may differ and no others. A
+# pair of them that falls on the same shade is equal, so not all show.
 ART_ASYMMETRY = {(26, 87), (26, 88), (26, 89), (20, 93), (11, 101), (10, 102),
                  (9, 104), (8, 105), (5, 111), (5, 112)}
 bad = {(x, y) for y in range(7 * 8, PLATE_ROW * 8) for x in range(0, 6 * 8)
-       if frame.getpixel((x, y)) != frame.getpixel((159 - x, y))} ^ ART_ASYMMETRY
+       if frame.getpixel((x, y)) != frame.getpixel((159 - x, y))} - ART_ASYMMETRY
 wing = {frame.getpixel((x, y)) for y in range(7 * 8, PLATE_ROW * 8) for x in range(0, 6 * 8)}
 chk("the wings are drawn", len(wing) >= 3, len(wing))
 chk("the wings mirror left to right", not bad, sorted(bad)[:6])
+
+# One color, one shade. The color title paints the dragon with several
+# palettes, and a monochrome console has one. The same red must not be bright
+# in the head's tiles and gray in the face's, which drew a darker block round
+# the face, and a brighter color must never come out darker. The color title of
+# the same ROM is the reference, and only pixels still for a few hundred frames
+# count, which leaves the animated sprites out.
+def color_frames():
+    tmp = tempfile.mkdtemp(prefix="t64c_")
+    rom = os.path.join(tmp, "game.gbc")
+    shutil.copy(ROM, rom)
+    pbc = PyBoy(rom, window="null", cgb=True, sound_emulated=False)
+    pbc.set_emulation_speed(0)
+    pbc.tick(1200, True)
+    a = pbc.screen.image.convert("RGB")
+    pbc.tick(97, True)
+    b = pbc.screen.image.convert("RGB")
+    pbc.stop(save=False)
+    return a, b
+
+
+ca, cb = color_frames()
+shade_of = {}
+for y in range(7 * 8, PLATE_ROW * 8):
+    for x in range(160):
+        if 6 * 8 <= x < 14 * 8 and y < 8 * 8:
+            continue   # the color title's PRESS START
+        c = ca.getpixel((x, y))
+        if c == cb.getpixel((x, y)):
+            shade_of.setdefault(c, set()).add(frame.getpixel((x, y)))
+split = {c: sorted(v) for c, v in shade_of.items() if len(v) > 1}
+chk("each color of the dragon is one shade", not split, dict(list(split.items())[:3]))
+ordered = sorted(shade_of, key=lum)
+inverted = [(c, d) for i, c in enumerate(ordered) for d in ordered[i + 1:]
+            if min(shade_of[d])[0] < min(shade_of[c])[0] and lum(c) < lum(d) - 60]
+chk("a brighter color is never a darker shade", not inverted, inverted[:3])
 
 out = os.environ.get("LOTD_SHOTS")
 if out:
