@@ -64,6 +64,7 @@ Based on the original's main branch as of August 24, 2025: 1.0.5 Alpha, plus its
 
 ### Fixed
 
+- The status menu named the floor above after taking a stairway down, until a fight or a reload redrew it.
 - The monk's Flurry never reached its fourth blow, and its damage wrapped around to small numbers at high levels.
 - The monk's Open Palm never got the harder hit its level 30 upgrade was written to give.
 - The monk's Open Palm could trip a displacer beast that phased out of the blow.

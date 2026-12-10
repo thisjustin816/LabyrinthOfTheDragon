@@ -1317,6 +1317,12 @@ void update_map_menu(void) BANKED;
 void update_map_menu_hp_sp(void) BANKED;
 
 /**
+ * Redraws the floor number on the status menu's XP row. Taking an exit to
+ * another floor calls it, since the menu is drawn once when the map starts.
+ */
+void update_map_menu_floor(void) BANKED;
+
+/**
  * Opens the map menu.
  */
 void show_map_menu(void) BANKED;

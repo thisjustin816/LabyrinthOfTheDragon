@@ -112,6 +112,9 @@ numbered in the order they were written:
 | t62 | saves surviving bad SRAM and power cuts: random SRAM and a forged save reading as an empty file, a version 4 save from before the two copies loading and moving into them, the newer of a slot's two copies loading across the generation counter's wrap, and a cut after any write of a save or an erase leaving the save from before it |
 | t63 | the stack's deepest point across saves, fights, and every floor's load, kept 256 bytes inside the Makefile's `STACK_RESERVE` |
 | t64 | what an original Game Boy shows: the title's dragon with the plate reading "Here be dragons! / This labyrinth needs / a Game Boy Color." checked against the font's image, no PRESS START, the wings mirrored without color flips, the dragon's colors in one shade each except the face (white glow in the mouth, teeth darker than the glow, dithered eye outline). It boots PyBoy with its own DMG boot ROM, since 2.7.0 hands a monochrome-looking screen the color boot values |
+| t65 | the status menu's floor number after each stairway down, which was drawn once when the map started and left naming the floor above |
+| t66 | floor 4's elite door: open for the central and east levers in either order, shut when the west lever is pulled or a lever is pulled twice |
+| t67 | what a death keeps and puts back, against the manual's "If you fall": the hero wakes at floor 1's entrance with level, abilities, items and torch (out), loses the magic keys, floor 1's own chests, doors, levers, sconces and bosses, and the last floor's mirrors stay used |
 
 ### Pitfalls
 
