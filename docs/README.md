@@ -2,7 +2,7 @@
 
 The tunnel has collapsed behind you. There's no way back, only down, through a labyrinth of monsters, locked doors, and walls that aren't walls, to the dragon that waits at the bottom.
 
-This game is for Game Boy Color only.
+This game is for Game Boy Color only. An original Game Boy shows a warning screen and stops.
 
 ## Contents
 

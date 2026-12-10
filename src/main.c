@@ -7,6 +7,7 @@
 #include "credits.h"
 #include "core.h"
 #include "hero_select.h"
+#include "lockout.h"
 #include "main_menu.h"
 #include "map.h"
 #include "name_entry.h"
@@ -159,9 +160,8 @@ static inline void update_joypad(void) {
 void main(void) {
   if (_cpu == CGB_TYPE)
     cpu_fast();
-  else {
-    while(1) {}
-  }
+  else
+    show_color_required();
 
   disable_interrupts();
   DISPLAY_OFF;
