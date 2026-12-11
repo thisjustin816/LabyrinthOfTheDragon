@@ -164,7 +164,7 @@ g.teleport(8, 4, "UP"); g.tick(4); g.press("a", wait=10); g.tick(40); g.shot("dr
 dismiss_textboxes(max_loops=4)
 chk("T11 dragon fight starts", g.wait_for(lambda: g.gs() == GS["BATTLE"], 600), f"gs={g.gs()}")
 pre_dragon = level_exp()
-won = cheat_win("T11 dragon", DRAGON, 60, shot="dragon_battle")
+won = cheat_win("T11 dragon", DRAGON, 55, shot="dragon_battle")
 chk("T11 dragon beaten -> back on the map (no credits yet)", won and g.gs() == GS["WORLD_MAP"], f"gs={g.gs()}")
 post_dragon = level_exp()
 chk("T11 the dragon's XP is counted", post_dragon[1] > pre_dragon[1], f"level/exp before {pre_dragon[:2]}, after {post_dragon[:2]}")

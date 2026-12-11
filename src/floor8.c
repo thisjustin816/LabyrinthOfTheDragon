@@ -411,7 +411,12 @@ static void on_dragon_victory(void) BANKED {
 static bool on_boss_encounter(void) {
   Monster *monster = encounter.monsters;
   reset_encounter(MONSTER_LAYOUT_1);
-  dragon_generator(monster, 60, A_TIER);
+  // Level 55 stats: the dragon's hits land for about an eighth less (71 a hit
+  // against 81) and its DEF and MDEF sit a little lower, so a hero who meets it
+  // below level 50 gets through its opening rounds more often. The XP it pays
+  // is figured from exp_level, which stays where level 60 put it.
+  dragon_generator(monster, 55, A_TIER);
+  monster->exp_level = 80;
 
   // The dragon fights at A-tier but carries the S-tier HP row. Three of the
   // four classes' finishers out-damage the A-tier row in a single cast, so the
