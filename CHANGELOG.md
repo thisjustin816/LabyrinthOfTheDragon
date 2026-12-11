@@ -57,6 +57,7 @@ Based on the original's main branch as of August 24, 2025: 1.0.5 Alpha, plus its
 - Bark Skin, Regenerate, Diamond Body, and Haste last the whole battle. Haste and Regenerate did nothing before.
 - Healing varies by up to a quarter either way, as damage does, and can be a critical or a fumble. The druid's Heal still always fills the bar.
 - The dragon has 1939 HP instead of 1236, so its fight lasts long enough for its special moves to come into play. Quivering Palm and Disintegrate can't kill it outright.
+- The dragon fights at level 55 instead of 60. Its hits do about an eighth less damage and its DEF and MDEF sit a little lower, so a hero who arrives below level 50 survives its first rounds more often. Its HP and the XP it pays stay the same.
 - Trip Attack and Open Palm can't knock down the dragon, and Trip Attack can't knock down the gelatinous cube, which Open Palm and Sleetstorm already couldn't. A monster that's down loses its turns, so a fighter could keep either one down for a whole fight.
 - The mind flayer and the beholder start their battles at full HP, with their stat bonuses in place. The mind flayer's HP is figured at its own strength, not always the highest.
 - Floor 7's elite gives a haste potion, an ATK up, and a DEF up instead of only a haste potion. The elites before it each teach an ability, and a single potion paid no more than a chest on the same floor.

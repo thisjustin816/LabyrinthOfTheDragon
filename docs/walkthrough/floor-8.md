@@ -9,7 +9,7 @@ There are no random encounters on this floor, only big fights. Six piles of bone
 | | |
 |---|---|
 | Arrival | (8,29), at the bottom of the central hall |
-| Boss | The dragon, level 60, at (8,3). No level requirement. |
+| Boss | The dragon, level 55, at (8,3). No level requirement. |
 | Mini-bosses | Goblin, gelatinous cube, death knight, and mind flayer at level 45, owlbear and displacer beast at 47, all ★★★ |
 | Elite | Beholder, level 55, ★★, at (8,11). On this floor it's required: it counts as the seventh mini-boss. |
 | Chests | 8: 3 potions, 3 ethers, an ATK up and a DEF up, 3 haste potions, 3 regen potions, 3 elixirs, 3 more elixirs, 1 potion |
