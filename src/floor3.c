@@ -133,7 +133,7 @@ static const Sign signs[] = {
 
 static void on_lever_pull(const Lever *lever) {
   (void)lever;
-  play_sound(sfx_monster_critical);
+  play_sound(sfx_big_door_open);
   open_door(DOOR_1);
   map_textbox(str_floor2_door_opens);
 }
@@ -412,7 +412,7 @@ static void check_sconces(void) {
     is_sconce_lit(SCONCE_3) &&
     is_sconce_lit(SCONCE_4)
   ) {
-    play_sound(sfx_monster_critical);
+    play_sound(sfx_solved);
     open_door(DOOR_2);
     map_textbox(str_floor2_door_opens);
   } else {

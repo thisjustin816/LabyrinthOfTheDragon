@@ -128,6 +128,39 @@ void register_init(SoundRegister *r, uint8_t *data) {
 }
 
 /**
+ * Takes a channel for an effect: stops what the last effect still had queued
+ * on it, and keeps the music off it. An effect calls this before its first
+ * register write, for every channel it uses.
+ * @param channel Channel the effect uses.
+ * @param updates How long the effect sounds, fade included, at 128 a second.
+ */
+static void take_channel(SfxChannel channel, uint8_t updates) {
+  switch (channel) {
+  case SFX_CH1:
+    register_disable(&nr10);
+    register_disable(&nr11);
+    register_disable(&nr12);
+    register_disable(&nr13);
+    register_disable(&nr14);
+    break;
+  case SFX_CH2:
+    register_disable(&nr21);
+    register_disable(&nr22);
+    register_disable(&nr23);
+    register_disable(&nr24);
+    break;
+  case SFX_CH4:
+    register_disable(&nr41);
+    register_disable(&nr42);
+    register_disable(&nr43);
+    register_disable(&nr44);
+    break;
+  }
+  music_note_on[channel] = false;
+  sfx_hold[channel] = updates;
+}
+
+/**
  * Global sound update timer.
  */
 Timer sound_update_timer;
@@ -219,26 +252,39 @@ const uint8_t sfx_stairs_nr44[] = {
 };
 
 void sfx_stairs(void) {
-  music_yield(SFX_CH4, 93);
+  take_channel(SFX_CH4, 93);
   NR41_REG = 0x00;
   NR43_REG = (2 << 4)| 3;
   register_init(&nr42, sfx_stairs_nr42);
   register_init(&nr44, sfx_stairs_nr44);
 }
 
+static const uint8_t freq_error[] = {
+  10, 0xAC,
+  10, 0xE5,
+  SOUND_END
+};
+
+static const uint8_t trigger_error[] = {
+  10, 0x85,
+  10, 0x84,
+  SOUND_END
+};
+
 void sfx_error(void) {
-  music_yield(SFX_CH1, 22);
+  take_channel(SFX_CH1, 36);
+  NR10_REG = 0;
   NR11_REG = 0;
-  NR12_REG = 0xA1;
-  NR13_REG = 0x2C;
-  NR14_REG = 0xC0;
+  NR12_REG = envelope(13, 0, 1);
+  register_init(&nr13, freq_error);
+  register_init(&nr14, trigger_error);
 }
 
 void sfx_wall_hit(void) {
-  music_yield(SFX_CH1, 18);
+  take_channel(SFX_CH1, 26);
   NR10_REG = 0b00111011;
   NR11_REG = 0b10000000;
-  NR12_REG = 0x71;
+  NR12_REG = envelope(12, 0, 1);
   NR13_REG = 0x62;
   NR14_REG = 0xC5;
 }
@@ -262,7 +308,7 @@ const uint8_t sfx_menu_move_nr14[] = {
 };
 
 void sfx_menu_move(void) {
-  music_yield(SFX_CH1, 13);
+  take_channel(SFX_CH1, 13);
   NR10_REG = 0;
   NR11_REG = 0b01000000 | 50;
   NR12_REG = envelope(8, 0, 1);
@@ -285,7 +331,7 @@ const uint8_t sfx_next_round_nr14[] = {
 };
 
 void sfx_next_round(void) {
-  music_yield(SFX_CH1, 45);
+  take_channel(SFX_CH1, 45);
   NR10_REG = 0;
   NR11_REG = 0b01000000 | 0;
   NR12_REG = envelope(7, 0, 6);
@@ -320,7 +366,7 @@ const uint8_t sfx_transporter_nr14[] = {
 };
 
 void sfx_no_no_square(void) {
-  music_yield(SFX_CH1, 37);
+  take_channel(SFX_CH1, 37);
   NR10_REG = 0;
   NR11_REG = 0b01000000 | 0;
   NR12_REG = envelope(7, 0, 6);
@@ -377,8 +423,8 @@ const uint8_t sfx_melee_attack_nr14[] = {
 };
 
 void sfx_melee_attack(void) {
-  music_yield(SFX_CH1, 52);
-  music_yield(SFX_CH4, 43);
+  take_channel(SFX_CH1, 52);
+  take_channel(SFX_CH4, 43);
   NR41_REG = 63;
   register_init(&nr42, sfx_melee_attack_nr42);
   register_init(&nr43, sfx_melee_attack_nr43);
@@ -392,7 +438,7 @@ void sfx_melee_attack(void) {
 }
 
 void sfx_monster_death(void) {
-  music_yield(SFX_CH4, 75);
+  take_channel(SFX_CH4, 75);
   NR41_REG = 0;
   NR42_REG = envelope(12, 0, 7);
   NR43_REG = noise_freq(8, 0, 1);
@@ -444,8 +490,8 @@ const uint8_t nr24_level_up[] = {
 };
 
 void sfx_level_up(void) {
-  music_yield(SFX_CH1, 116);
-  music_yield(SFX_CH2, 135);
+  take_channel(SFX_CH1, 116);
+  take_channel(SFX_CH2, 135);
   NR10_REG = 0;
   NR11_REG = 0;
   NR12_REG = envelope(14, 0, 5);
@@ -482,7 +528,7 @@ const uint8_t nr44_light_fire[] = {
 };
 
 void sfx_light_fire(void) {
-  music_yield(SFX_CH4, 35);
+  take_channel(SFX_CH4, 35);
   register_init(&nr41, nr41_light_fire);
   register_init(&nr42, nr42_light_fire);
   register_init(&nr43, nr43_light_fire);
@@ -504,7 +550,7 @@ const uint8_t nr14_chest_open[] = {
 };
 
 void sfx_open_chest(void) {
-  music_yield(SFX_CH1, 48);
+  take_channel(SFX_CH1, 48);
   NR10_REG = 0;
   NR11_REG = 0;
   NR12_REG = envelope(14, 0, 1);
@@ -538,7 +584,7 @@ const uint8_t nr44_door_unlock[] = {
 };
 
 void sfx_door_unlock(void) {
-  music_yield(SFX_CH4, 43);
+  take_channel(SFX_CH4, 43);
   NR41_REG = 0;
   register_init(&nr42, nr42_door_unlock);
   register_init(&nr43, nr43_door_unlock);
@@ -546,9 +592,9 @@ void sfx_door_unlock(void) {
 }
 
 void sfx_big_door_open(void) {
-  music_yield(SFX_CH4, 48);
+  take_channel(SFX_CH4, 64);
   NR41_REG = 0;
-  NR42_REG = envelope(11, 0, 2);
+  NR42_REG = envelope(15, 0, 2);
   NR43_REG = noise_freq(9, 1, 1);
   NR44_REG = 0x80;
 }
@@ -594,7 +640,7 @@ const uint8_t nr44_battle_start[] = {
 };
 
 void sfx_start_battle(void) {
-  music_yield(SFX_CH4, 142);
+  take_channel(SFX_CH4, 142);
   NR41_REG = 0;
   register_init(&nr42, nr42_battle_start);
   register_init(&nr43, nr43_battle_start);
@@ -622,7 +668,7 @@ const uint8_t nr14_monster_attack[] = {
 };
 
 void sfx_monster_attack1(void) {
-  music_yield(SFX_CH1, 37);
+  take_channel(SFX_CH1, 37);
   register_init(&nr10, nr10_monster_attack1);
   NR11_REG = 0;
   register_init(&nr12, nr12_monster_attack1);
@@ -631,10 +677,17 @@ void sfx_monster_attack1(void) {
 }
 
 void sfx_monster_critical(void) {
-  music_yield(SFX_CH4, 82);
+  take_channel(SFX_CH1, 34);
+  take_channel(SFX_CH4, 94);
+  NR10_REG = sweep(1, 1, 3);
+  NR11_REG = 0b10000000;
+  NR12_REG = envelope(15, 0, 1);
+  NR13_REG = 0x80;
+  NR14_REG = 0x87;
+
   NR41_REG = 0;
-  NR42_REG = envelope(13, 0, 3);
-  NR43_REG = noise_freq(8, 1, 2);
+  NR42_REG = envelope(15, 0, 3);
+  NR43_REG = noise_freq(6, 0, 2);
   NR44_REG = 0x80;
 }
 
@@ -664,7 +717,7 @@ const uint8_t nr14_monster_attack2[] = {
 
 
 void sfx_monster_attack2(void) {
-  music_yield(SFX_CH1, 45);
+  take_channel(SFX_CH1, 45);
   NR10_REG = 0;
   NR11_REG = 0;
   NR12_REG = envelope(9, 0, 1);
@@ -688,8 +741,8 @@ const uint8_t trigger_battle_success[] = {
 };
 
 void sfx_battle_success(void) {
-  music_yield(SFX_CH1, 93);
-  music_yield(SFX_CH2, 93);
+  take_channel(SFX_CH1, 93);
+  take_channel(SFX_CH2, 93);
   NR10_REG = 0;
   NR11_REG = 0;
   NR13_REG = 0x05;
@@ -742,7 +795,7 @@ const uint8_t trigger_battle_death[] = {
 };
 
 void sfx_battle_death(void) {
-  music_yield(SFX_CH1, 210);
+  take_channel(SFX_CH1, 210);
   NR10_REG = 0;
   NR11_REG = 0;
   register_init(&nr12, env_battle_death);
@@ -750,22 +803,23 @@ void sfx_battle_death(void) {
   register_init(&nr14, trigger_battle_death);
 }
 
-const uint8_t freq_monster_fail[] = {
-  10, 0x9C,
-  10, 0xC9,
-  10, 0x9C,
+static const uint8_t freq_monster_fail[] = {
+  10, 0xB5,
+  10, 0x3B,
+  10, 0xB5,
   SOUND_END
 };
 
-const uint8_t trigger_monster_fail[] = {
-  10, 0x81,
-  10, 0x81,
-  10, 0x81,
+static const uint8_t trigger_monster_fail[] = {
+  10, 0x84,
+  10, 0x85,
+  10, 0x84,
   SOUND_END
 };
 
 void sfx_monster_fail(void) {
-  music_yield(SFX_CH1, 50);
+  take_channel(SFX_CH1, 50);
+  NR10_REG = 0;
   NR11_REG = 0;
   NR12_REG = envelope(13, 0, 1);
   register_init(&nr13, freq_monster_fail);
@@ -809,7 +863,7 @@ const uint8_t trigger_action_surge[] = {
 };
 
 void sfx_action_surge(void) {
-  music_yield(SFX_CH4, 54);
+  take_channel(SFX_CH4, 54);
   NR41_REG = 0;
   register_init(&nr42, env_action_surge);
   register_init(&nr43, freq_action_surge);
@@ -829,7 +883,7 @@ const uint8_t trigger_miss[] = {
 };
 
 void sfx_miss(void) {
-  music_yield(SFX_CH1, 39);
+  take_channel(SFX_CH1, 39);
   NR10_REG = 0;
   NR11_REG = 0;
   NR12_REG = envelope(12, 0, 1);
@@ -881,8 +935,8 @@ static const uint8_t trigger_heal2[] = {
 };
 
 void sfx_heal(void) {
-  music_yield(SFX_CH1, 69);
-  music_yield(SFX_CH2, 90);
+  take_channel(SFX_CH1, 69);
+  take_channel(SFX_CH2, 90);
   NR10_REG = 0;
   NR11_REG = 0;
   NR12_REG = envelope(10, 0, 1);
@@ -949,8 +1003,8 @@ static const uint8_t trigger_big_powerup2[] = {
 };
 
 void sfx_big_powerup(void) {
-  music_yield(SFX_CH1, 56);
-  music_yield(SFX_CH2, 82);
+  take_channel(SFX_CH1, 56);
+  take_channel(SFX_CH2, 82);
   NR10_REG = 0;
   NR11_REG = 0;
   NR12_REG = envelope(10, 0, 1);
@@ -963,16 +1017,16 @@ void sfx_big_powerup(void) {
 }
 
 void sfx_mid_powerup(void) {
-  music_yield(SFX_CH1, 56);
+  take_channel(SFX_CH1, 66);
   NR10_REG = sweep(7, 0, 7);
   NR11_REG = 0;
-  NR12_REG = envelope(13, 0, 2);
-  NR13_REG = 0x68;
-  NR14_REG = 0x80;
+  NR12_REG = envelope(13, 0, 3);
+  NR13_REG = 0x34;
+  NR14_REG = 0x83;
 }
 
 void sfx_poison_spray(void) {
-  music_yield(SFX_CH4, 52);
+  take_channel(SFX_CH4, 52);
   NR41_REG = 0;
   NR42_REG = envelope(12, 0, 2);
   NR43_REG = noise_freq(2, 0, 1);
@@ -992,8 +1046,8 @@ const uint8_t monk_strike_trigger[] = {
 };
 
 void sfx_monk_strike(void) {
-  music_yield(SFX_CH1, 26);
-  music_yield(SFX_CH4, 67);
+  take_channel(SFX_CH1, 26);
+  take_channel(SFX_CH4, 67);
   // Punch 1
   NR10_REG = sweep(1, 1, 3);
   NR11_REG = 0;
@@ -1021,7 +1075,7 @@ static const uint8_t trigger_evade[] = {
 };
 
 void sfx_evade(void) {
-  music_yield(SFX_CH4, 37);
+  take_channel(SFX_CH4, 37);
   NR41_REG = 0x00;
   NR43_REG = (2 << 4)| 3;
   register_init(&nr42, env_evade);
@@ -1072,8 +1126,8 @@ static const uint8_t trigger_magic_missile2[] = {
 };
 
 void sfx_magic_missile(void) {
-  music_yield(SFX_CH1, 69);
-  music_yield(SFX_CH2, 90);
+  take_channel(SFX_CH1, 69);
+  take_channel(SFX_CH2, 90);
   NR10_REG = 0;
   NR11_REG = 0;
   NR12_REG = envelope(10, 0, 1);
@@ -1105,7 +1159,7 @@ static const uint8_t trigger_falling[] = {
 };
 
 void sfx_falling(void) {
-  music_yield(SFX_CH1, 73);
+  take_channel(SFX_CH1, 73);
   NR10_REG = 0;
   NR11_REG = 0;
   NR12_REG = envelope(10, 0, 2);
@@ -1144,7 +1198,7 @@ const uint8_t trigger_title_fire[] = {
 };
 
 void sfx_title_fire(void) {
-  music_yield(SFX_CH4, 189);
+  take_channel(SFX_CH4, 189);
   NR41_REG = 0;
   NR42_REG = envelope(12, 0, 7);
   register_init(&nr43, noise_title_fire);
@@ -1153,6 +1207,267 @@ void sfx_title_fire(void) {
 
 void sfx_hero_selected(void) {
   sfx_battle_success();
+}
+
+/**
+ * A puzzle solved: a chime over the sound of the door it opens.
+ */
+static const uint8_t env_solved[] = {
+  9, envelope(8, 0, 1),
+  9, envelope(8, 0, 1),
+  9, envelope(8, 0, 1),
+  9, envelope(8, 0, 1),
+  9, envelope(8, 0, 3),
+  SOUND_END
+};
+
+static const uint8_t freq_solved[] = {
+  9, 0x39,
+  9, 0x59,
+  9, 0x7B,
+  9, 0x90,
+  9, 0x9D,
+  SOUND_END
+};
+
+static const uint8_t trigger_solved[] = {
+  9, 0x87,
+  9, 0x87,
+  9, 0x87,
+  9, 0x87,
+  9, 0x87,
+  SOUND_END
+};
+
+static const uint8_t env_solved2[] = {
+  12, 8,
+  9, envelope(5, 0, 1),
+  9, envelope(5, 0, 1),
+  9, envelope(5, 0, 1),
+  9, envelope(5, 0, 1),
+  9, envelope(5, 0, 3),
+  SOUND_END
+};
+
+static const uint8_t freq_solved2[] = {
+  12, 0,
+  9, 0x39,
+  9, 0x59,
+  9, 0x7B,
+  9, 0x90,
+  9, 0x9D,
+  SOUND_END
+};
+
+static const uint8_t trigger_solved2[] = {
+  12, 0x80,
+  9, 0x87,
+  9, 0x87,
+  9, 0x87,
+  9, 0x87,
+  9, 0x87,
+  SOUND_END
+};
+
+void sfx_solved(void) {
+  sfx_big_door_open();
+
+  take_channel(SFX_CH1, 110);
+  NR10_REG = 0;
+  NR11_REG = 0b10000000;
+  register_init(&nr12, env_solved);
+  register_init(&nr13, freq_solved);
+  register_init(&nr14, trigger_solved);
+
+  take_channel(SFX_CH2, 94);
+  NR21_REG = 0b10000000;
+  register_init(&nr22, env_solved2);
+  register_init(&nr23, freq_solved2);
+  register_init(&nr24, trigger_solved2);
+}
+
+/**
+ * A key or the torch out of a chest. It waits for the chest's own sound, which
+ * plays on channel 1.
+ */
+static const uint8_t env_found[] = {
+  26, 8,
+  9, envelope(8, 0, 1),
+  9, envelope(8, 0, 1),
+  9, envelope(8, 0, 1),
+  9, envelope(9, 0, 3),
+  SOUND_END
+};
+
+static const uint8_t freq_found[] = {
+  26, 0,
+  9, 0x59,
+  9, 0x7B,
+  9, 0x90,
+  9, 0xAC,
+  SOUND_END
+};
+
+static const uint8_t trigger_found[] = {
+  26, 0x80,
+  9, 0x87,
+  9, 0x87,
+  9, 0x87,
+  9, 0x87,
+  SOUND_END
+};
+
+void sfx_found(void) {
+  take_channel(SFX_CH2, 133);
+  NR21_REG = 0b10000000;
+  register_init(&nr22, env_found);
+  register_init(&nr23, freq_found);
+  register_init(&nr24, trigger_found);
+}
+
+static const uint8_t noise_torch_out[] = {
+  10, noise_freq(1, 0, 1),
+  10, noise_freq(3, 0, 1),
+  10, noise_freq(5, 0, 1),
+  SOUND_END
+};
+
+void sfx_torch_out(void) {
+  take_channel(SFX_CH4, 48);
+  NR41_REG = 0;
+  NR42_REG = envelope(11, 0, 2);
+  register_init(&nr43, noise_torch_out);
+  NR44_REG = 0x80;
+}
+
+/**
+ * Something that won't budge: a locked door or chest, or a stuck lever.
+ */
+static const uint8_t noise_locked[] = {
+  14, noise_freq(4, 1, 1),
+  14, noise_freq(5, 1, 1),
+  SOUND_END
+};
+
+static const uint8_t trigger_locked[] = {
+  14, 0x80,
+  14, 0x80,
+  SOUND_END
+};
+
+void sfx_locked(void) {
+  take_channel(SFX_CH4, 42);
+  NR41_REG = 0;
+  NR42_REG = envelope(10, 0, 1);
+  register_init(&nr43, noise_locked);
+  register_init(&nr44, trigger_locked);
+}
+
+/**
+ * Opening a sign, turning a page of text, or closing the box. It never cuts
+ * another effect short, so a chime carries on while the player reads.
+ */
+void sfx_text(void) {
+  if (sfx_hold[SFX_CH1])
+    return;
+  take_channel(SFX_CH1, 8);
+  NR10_REG = 0;
+  NR11_REG = 0b01000000 | 54;
+  NR12_REG = envelope(8, 0, 1);
+  NR13_REG = 0x7B;
+  NR14_REG = 0xC7;
+}
+
+static const uint8_t env_dragon_roar[] = {
+  84, envelope(12, 0, 0),
+  1, envelope(12, 0, 3),
+  SOUND_END
+};
+
+static const uint8_t freq_dragon_roar[] = {
+  7, 0x58,
+  7, 0x96,
+  7, 0xE7,
+  7, 0x28,
+  7, 0x96,
+  7, 0x90,
+  7, 0x13,
+  7, 0xAC,
+  7, 0x28,
+  7, 0x81,
+  7, 0xE6,
+  7, 0x4E,
+  12, 0x96,
+  12, 0xE7,
+  12, 0x20,
+  12, 0x50,
+  12, 0x70,
+  12, 0xB0,
+  SOUND_END
+};
+
+static const uint8_t trigger_dragon_roar[] = {
+  7, 0x83,
+  7, 0x04,
+  7, 0x03,
+  7, 0x05,
+  7, 0x04,
+  7, 0x05,
+  7, 0x05,
+  7, 0x05,
+  7, 0x05,
+  7, 0x05,
+  7, 0x04,
+  7, 0x05,
+  12, 0x84,
+  12, 0x03,
+  12, 0x03,
+  12, 0x02,
+  12, 0x01,
+  12, 0x00,
+  SOUND_END
+};
+
+static const uint8_t env_dragon_roar2[] = {
+  20, envelope(3, 1, 1),
+  64, envelope(15, 0, 0),
+  1, envelope(15, 0, 3),
+  SOUND_END
+};
+
+static const uint8_t noise_dragon_roar[] = {
+  20, noise_freq(6, 0, 1),
+  12, noise_freq(5, 0, 2),
+  12, noise_freq(5, 0, 1),
+  12, noise_freq(5, 0, 2),
+  12, noise_freq(5, 0, 1),
+  16, noise_freq(5, 0, 2),
+  24, noise_freq(6, 0, 1),
+  24, noise_freq(6, 0, 2),
+  24, noise_freq(7, 0, 1),
+  SOUND_END
+};
+
+static const uint8_t trigger_dragon_roar2[] = {
+  20, 0x80,
+  64, 0x80,
+  1, 0x80,
+  SOUND_END
+};
+
+void sfx_dragon_roar(void) {
+  take_channel(SFX_CH1, 175);
+  NR10_REG = 0;
+  NR11_REG = 0b01000000;
+  register_init(&nr12, env_dragon_roar);
+  register_init(&nr13, freq_dragon_roar);
+  register_init(&nr14, trigger_dragon_roar);
+
+  take_channel(SFX_CH4, 175);
+  NR41_REG = 0;
+  register_init(&nr42, env_dragon_roar2);
+  register_init(&nr43, noise_dragon_roar);
+  register_init(&nr44, trigger_dragon_roar2);
 }
 
 void sfx_test(void) {

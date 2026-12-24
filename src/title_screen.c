@@ -501,6 +501,7 @@ void update_main_title(void) NONBANKED {
     update_smoke_animation();
 
     if (was_pressed(J_START)) {
+      play_sound(sfx_hero_selected);
       DISPLAY_OFF;
       clear_sprites();
       game_state = GAME_STATE_SAVE_SELECT;

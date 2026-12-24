@@ -1,6 +1,7 @@
 #pragma bank 2
 
 #include "core.h"
+#include "sound.h"
 #include "textbox.h"
 
 const Tilemap textbox_tilemap = { 20, 6, 1, tilemap_textbox };
@@ -50,10 +51,13 @@ static void update_textbox(void) {
     text_writer.update();
     if (!was_pressed(J_A))
       return;
-    if (text_writer.state == TEXT_WRITER_PAGE_WAIT)
+    if (text_writer.state == TEXT_WRITER_PAGE_WAIT) {
+      play_sound(sfx_text);
       text_writer.next_page();
-    else if (text_writer.state == TEXT_WRITER_DONE)
+    } else if (text_writer.state == TEXT_WRITER_DONE) {
+      play_sound(sfx_text);
       textbox.state = TEXT_BOX_CLOSING;
+    }
     break;
   case TEXT_BOX_CLOSING:
     if (textbox.y < 144) {

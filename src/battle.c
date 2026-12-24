@@ -1382,7 +1382,7 @@ void initialize_battle(void) {
   fade_in();
   game_state = GAME_STATE_BATTLE;
   player_died = false;
-  music_play(SONG_BATTLE);
+  music_play(encounter.monsters->type == MONSTER_DRAGON ? SONG_DRAGON : SONG_BATTLE);
 
   DISPLAY_ON;
 }
@@ -1526,9 +1526,10 @@ void update_battle(void) NONBANKED {
   case BATTLE_SUCCESS:
     if (!was_pressed(J_A))
       break;
-    if (text_writer.state == TEXT_WRITER_PAGE_WAIT)
+    if (text_writer.state == TEXT_WRITER_PAGE_WAIT) {
+      play_sound(sfx_text);
       text_writer.next_page();
-    else if (text_writer.state == TEXT_WRITER_DONE)
+    } else if (text_writer.state == TEXT_WRITER_DONE)
       leave_battle();
     break;
   case BATTLE_LEVEL_UP:

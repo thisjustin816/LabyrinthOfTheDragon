@@ -173,6 +173,7 @@ void update_credits(void) BANKED {
     break;
   case CREDITS_FIN:
     if (was_pressed(J_START)) {
+      play_sound(sfx_hero_selected);
       DISPLAY_OFF;
       // The screens after this expect sprites on, as they are everywhere else.
       SHOW_SPRITES;

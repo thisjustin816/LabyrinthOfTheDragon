@@ -55,5 +55,11 @@ void sfx_falling(void);
 void sfx_neshacker_presents(void);
 void sfx_title_fire(void);
 void sfx_hero_selected(void);
+void sfx_solved(void);
+void sfx_found(void);
+void sfx_torch_out(void);
+void sfx_locked(void);
+void sfx_text(void);
+void sfx_dragon_roar(void);
 
 #endif

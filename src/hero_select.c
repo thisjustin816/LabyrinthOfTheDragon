@@ -243,6 +243,7 @@ static void update_hero_select_impl(void) {
     play_sound(sfx_menu_move);
     change_hero();
   } else if (was_pressed(J_B)) {
+    play_sound(sfx_menu_move);
     DISPLAY_OFF;
     hide_sprites();
     game_state = GAME_STATE_SAVE_SELECT;

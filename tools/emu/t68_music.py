@@ -131,9 +131,9 @@ for name, body in re.findall(r"^void (sfx_\w+)\(void\) \{\n(.*?)^\}", src, re.M 
     code = re.sub(r"//.*", "", body)
     used = sorted({int(c) for c in re.findall(r"(?:NR|&nr)(\d)\d", code)})
     if used:
-        effects[name] = (used, {int(c): int(n) for c, n in re.findall(r"music_yield\(SFX_CH(\d), (\d+)\)", code)})
-chk("T68 every effect yields exactly the channels it uses",
-    len(effects) == 31 and all(sorted(held) == used for used, held in effects.values()),
+        effects[name] = (used, {int(c): int(n) for c, n in re.findall(r"take_channel\(SFX_CH(\d), (\d+)\)", code)})
+chk("T68 every effect takes exactly the channels it uses",
+    len(effects) == 37 and all(sorted(held) == used for used, held in effects.values()),
     [n for n, (used, held) in effects.items() if sorted(held) != used] or len(effects))
 
 UPDATES_PER_FRAME = 128 / 59.73

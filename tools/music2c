@@ -10,7 +10,7 @@ const ROWS_PER_BAR = 16;
 const CHANNELS = ['harmony', 'lead', 'bass', 'drums'];
 
 // Must match src/music.h.
-const SONG_IDS = ['SONG_NONE', 'SONG_TITLE', 'SONG_DUNGEON', 'SONG_BATTLE'];
+const SONG_IDS = ['SONG_NONE', 'SONG_TITLE', 'SONG_DUNGEON', 'SONG_BATTLE', 'SONG_DRAGON'];
 const EVENT_REST = 0x7F;
 const EVENT_INSTRUMENT = 0x80;
 const EVENT_LOOP = 0xFF;

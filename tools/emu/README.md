@@ -116,6 +116,7 @@ numbered in the order they were written:
 | t66 | floor 4's elite door: open for the central and east levers in either order, shut when the west lever is pulled or a lever is pulled twice |
 | t67 | what a death keeps and puts back, against the manual's "If you fall": the hero wakes at floor 1's entrance with level, abilities, items and torch (out), loses the magic keys, floor 1's own chests, doors, levers, sconces and bosses, and the last floor's mirrors stay used |
 | t68 | the song on each screen, the dungeon song carrying on after a fight, every sound effect sounding the same over the music as without it and giving its channels back, SELECT in the menu turning the music off and on, and that setting lasting through a power cycle without touching the saves |
+| t69 | the sounds of signs, locks, keys, solved puzzles, the torch going out, and START and B on the opening screens, the dragon's roar and song, and an effect cut short by another leaving nothing of itself behind, and text never cutting one short |
 
 ### Pitfalls
 

@@ -73,6 +73,14 @@ const times = (n, bar) => Array(n).fill(bar);
 const march = 'k..gs...k.k.s.gg';
 const marchFill = 'k..gs...k.ttt.ss';
 
+/** The dragon's theme, which its fight plays too. */
+const dragonTheme = [
+  'D4:4 A4:8 G4:2 A4:2', 'Bb4:6 A4:2 F4:4 D4:4',
+  'E4:4 G4:8 F4:2 G4:2', 'A4:6 G4:2 F4:4 E4:4',
+  'D4:4 Bb4:8 A4:2 Bb4:2', 'D5:6 C5:2 A4:4 F4:4',
+  'Bb4:6 G4:2 Eb4:4 G4:4', 'A4:8 C#5:4 E5:4',
+];
+
 const title = {
   id: 'SONG_TITLE',
   rowUpdates: 19,
@@ -97,10 +105,7 @@ const title = {
       run('E3 A3 C#4 A3 E3 A3 C#4 A3'), run('G3 A3 C#4 A3 G3 A3 E3 C#3'),
     ],
     lead: [
-      'D4:4 A4:8 G4:2 A4:2', 'Bb4:6 A4:2 F4:4 D4:4',
-      'E4:4 G4:8 F4:2 G4:2', 'A4:6 G4:2 F4:4 E4:4',
-      'D4:4 Bb4:8 A4:2 Bb4:2', 'D5:6 C5:2 A4:4 F4:4',
-      'Bb4:6 G4:2 Eb4:4 G4:4', 'A4:8 C#5:4 E5:4',
+      ...dragonTheme,
 
       'A4:4 C5:4 F5:8', 'E5:6 D5:2 C5:8',
       'Bb4:4 D5:4 G5:6 F5:2', 'F5:4 E5:4 D5:8',
@@ -256,4 +261,75 @@ const battle = {
   },
 };
 
-module.exports = { pulse, wave, drums, bassWave, songs: [title, dungeon, battle] };
+//------------------------------------------------------------------------------
+// Dragon: D minor, the title's theme at a run
+//------------------------------------------------------------------------------
+
+const charge = 'k.hks.h.k.kks.h.';
+const chargeFill = 'k.k.s.s.tttts.ss';
+const stalk = 'k.......s.....k.';
+
+/** The battle gallop with sixteenths between the kicks. */
+const stampede = (low, high) =>
+  `@thump ${low}:2 @pulse ${low}:1 ${low}:1 @thump ${low}:2 @pulse ${low}:1 ${low}:1 ` +
+  `@thump ${low}:2 @pulse ${high}:2 @thump ${low}:2 @pulse ${high}:2`;
+
+const snarl = [
+  'D4:2 -:1 D4:1 F4:2 D4:2 Ab4:2 G4:2 F4:2 D4:2', 'D4:2 -:1 D4:1 F4:2 G4:2 A4:4 -:4',
+  'Eb4:2 -:1 Eb4:1 G4:2 Eb4:2 Bb4:2 A4:2 G4:2 Eb4:2', 'Eb4:2 -:1 Eb4:1 G4:2 Bb4:2 Eb5:4 -:4',
+];
+const octaveDown = bar => bar.replace(/\d(?=:)/g, octave => octave - 1);
+
+const dragon = {
+  id: 'SONG_DRAGON',
+  rowUpdates: 12,
+  intro: {
+    harmony: ['@chug -:16', run('Eb3 G3 Bb3 G3 Eb3 G3 Bb3 G3'),
+      run('D3 F3 A3 F3 D3 F3 A3 F3'), run('D3 F3 A3 D3 A3 C#4 E4 A4')],
+    lead: ['@horn D4:12 A3:4', 'Eb4:12 G4:4',
+      '@stab ' + run('D4 D4 F4 D4 A4 D4 F4 D4'), run('A4 Bb4 A4 F4 E4 G4 C#5 E5')],
+    bass: ['@hold D2:16', 'Eb2:16', '@thump D2:4 D2:4 D2:4 D2:4',
+      'D2:2 D2:2 D2:2 D2:2 A1:2 A1:2 A1:2 A1:2'],
+    drums: ['t...............', 't.......t.......', 'k...k...k...k...', 'k.k.k.k.s.s.ssss'],
+  },
+  loop: {
+    harmony: [
+      ...[['D3', 'F3', 'A3'], ['D3', 'F3', 'Bb3'], ['E3', 'G3', 'C4'], ['D3', 'F3', 'A3'],
+        ['D3', 'G3', 'Bb3'], ['D3', 'F3', 'A3'], ['Eb3', 'G3', 'Bb3'], ['E3', 'A3', 'C#4'],
+      ].map(chord => chop(...chord)),
+      ...snarl.map(octaveDown),
+      chop('D3', 'F3', 'A3'), chop('F3', 'A3', 'C4'),
+      chop('G3', 'Bb3', 'D4'), chop('E3', 'A3', 'C#4'),
+
+      '@harp ' + run('F3 Bb3 D4 Bb3 F3 Bb3 D4 Bb3'), run('G3 C4 E4 C4 G3 C4 E4 C4'),
+      run('A3 D4 F4 D4 A3 D4 F4 D4'), run('A3 C#4 E4 C#4 A3 C#4 E4 C#4'),
+      '@chug ' + run('G3 Bb3 Eb4 Bb3 G3 Bb3 Eb4 Bb3'), run('A3 D4 F4 D4 A3 D4 F4 D4'),
+      run('G3 Bb3 D4 Bb3 G3 Bb3 D4 Bb3'), run('E3 A3 C#4 G3 E3 A3 C#4 G3'),
+    ],
+    lead: [
+      '@blade ' + dragonTheme[0], ...dragonTheme.slice(1),
+      '@stab ' + snarl[0], ...snarl.slice(1),
+      '@blade F5:6 E5:2 D5:4 A4:4', 'A5:6 G5:2 F5:4 C5:4',
+      'Bb5:4 A5:2 G5:6 D5:4', 'A5:4 G5:2 E5:4 C#5:6',
+
+      '@horn D5:12 C5:2 D5:2', 'E5:12 D5:2 E5:2', 'F5:8 A5:8', 'E5:12 -:4',
+      '@blade G5:8 Bb5:4 G5:4', 'F5:8 A5:4 F5:4',
+      'D5:4 G5:4 Bb5:4 A5:4', run('C#5 E5 G5 E5 C#5 E5 A5 C#5'),
+    ],
+    bass: [
+      stampede('D2', 'D3'), stampede('Bb1', 'Bb2'), stampede('C2', 'C3'), stampede('D2', 'D3'),
+      stampede('G2', 'G3'), stampede('D2', 'D3'), stampede('Eb2', 'Eb3'), stampede('A1', 'A2'),
+      stampede('D2', 'D3'), stampede('D2', 'D3'), stampede('Eb2', 'Eb3'), stampede('Eb2', 'Eb3'),
+      stampede('D2', 'D3'), stampede('F2', 'F3'), stampede('G2', 'G3'), stampede('A1', 'A2'),
+
+      ...['Bb1', 'C2', 'D2', 'A1'].map(root => `@thump ${root}:8 @pluck ${root}:6 @thump ${root}:2`),
+      stampede('Eb2', 'Eb3'), stampede('D2', 'D3'), stampede('G2', 'G3'), stampede('A1', 'A2'),
+    ],
+    drums: [
+      ...times(7, charge), chargeFill, ...times(7, charge), chargeFill,
+      ...times(4, stalk), ...times(3, charge), chargeFill,
+    ],
+  },
+};
+
+module.exports = { pulse, wave, drums, bassWave, songs: [title, dungeon, battle, dragon] };

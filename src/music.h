@@ -14,6 +14,7 @@ typedef enum SongId {
   SONG_TITLE,
   SONG_DUNGEON,
   SONG_BATTLE,
+  SONG_DRAGON,
 } SongId;
 
 /**
@@ -34,7 +35,7 @@ typedef enum SfxChannel {
 
 /**
  * Sound updates left, at 128 a second, before the music may use each channel
- * again. Effects set these through `music_yield`.
+ * again. Each effect sets these for the channels it uses.
  */
 extern volatile uint8_t sfx_hold[SFX_CHANNELS];
 
@@ -42,18 +43,6 @@ extern volatile uint8_t sfx_hold[SFX_CHANNELS];
  * Whether the music may still write to the note it last started on a channel.
  */
 extern volatile bool music_note_on[SFX_CHANNELS];
-
-/**
- * Keeps the music off a channel while an effect sounds on it. An effect calls
- * this before its first register write, for every channel it uses.
- * @param channel Channel the effect uses.
- * @param updates How long the effect sounds, fade included, at 128 a second.
- */
-#define music_yield(channel, updates) do { \
-    music_note_on[channel] = false; \
-    if (sfx_hold[channel] < (updates)) \
-      sfx_hold[channel] = (updates); \
-  } while (0)
 
 /**
  * Whether the player wants music.

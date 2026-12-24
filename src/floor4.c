@@ -173,7 +173,7 @@ static void on_pull(const Lever *lever) {
 
 
   if (!lever1 && lever2 && lever3) {
-    play_sound(sfx_big_powerup);
+    play_sound(sfx_solved);
     open_door(DOOR_3);
     open_door(DOOR_4);
     map_textbox(str_floor2_door_opens);
@@ -256,7 +256,7 @@ static void test_sconces(SconceId a, SconceId b, FlameColor c) {
     if (get_sconce_color(a) == c && get_sconce_color(b) == c) {
       puzzle_count++;
       if (puzzle_count >= 3) {
-        play_sound(sfx_monster_critical);
+        play_sound(sfx_solved);
         map_textbox(str_floor2_door_opens);
         open_door(DOOR_1);
       } else {

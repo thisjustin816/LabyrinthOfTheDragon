@@ -188,7 +188,7 @@ static void on_pulled(const Lever *lever) {
 
   if (puzzle_state == 7) {
     open_door(DOOR_2);
-    play_sound(sfx_big_door_open);
+    play_sound(sfx_solved);
     stick_lever(LEVER_1);
     stick_lever(LEVER_2);
     set_palette_at(MAP_A, 8, 25, 4);

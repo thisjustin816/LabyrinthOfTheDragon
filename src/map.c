@@ -1313,6 +1313,7 @@ static void burn_torch(void) {
   player.torch_gauge--;
   if (player.torch_gauge == 0) {
     player.torch_color = FLAME_NONE;
+    play_sound(sfx_torch_out);
     reload_torch_gauge_palette();
   }
 }
@@ -2033,6 +2034,7 @@ static bool check_signs(void) {
   if (!sign)
     return false;
 
+  play_sound(sfx_text);
   map_textbox(sign->message);
   return true;
 }
@@ -2099,6 +2101,7 @@ static bool check_chests(void) {
 
   if (locked && chest->magic_key_unlock) {
     if (player.magic_keys == 0) {
+      play_sound(sfx_locked);
       map_textbox(str_maps_chest_key_locked);
       return true;
     }
@@ -2106,6 +2109,7 @@ static bool check_chests(void) {
     used_key = true;
     flags_chest_locked &= ~chest->id;
   } else if (locked) {
+    play_sound(sfx_locked);
     map_textbox(str_maps_chest_locked);
     return true;
   }
@@ -2313,11 +2317,13 @@ static bool check_levers(void) {
     return false;
 
   if (lever->one_shot && is_lever_on(lever->id)) {
+    play_sound(sfx_locked);
     map_textbox(str_maps_lever_one_way);
     return true;
   }
 
   if (is_lever_stuck(lever->id)) {
+    play_sound(sfx_locked);
     map_textbox(str_maps_lever_stuck);
     return true;
   }
@@ -2350,9 +2356,11 @@ static bool check_doors(void) {
       play_sound(sfx_door_unlock);
       map_textbox(str_maps_door_unlock_key);
     } else {
+      play_sound(sfx_locked);
       map_textbox(str_maps_door_locked_key);
     }
   } else {
+    play_sound(sfx_locked);
     map_textbox(str_maps_door_locked);
   }
 
