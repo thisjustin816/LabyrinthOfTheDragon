@@ -310,7 +310,7 @@ static bool on_npc_action(const NPC *npc) {
       map_textbox(str_maps_boss_not_yet);
       return true;
     }
-    play_sound(sfx_monster_attack2);
+    play_sound(sfx_roar_owlbear);
     map_textbox_with_action(str_floor2_boss_msg, boss_encounter);
     return true;
   }

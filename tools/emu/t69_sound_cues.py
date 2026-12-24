@@ -1,6 +1,6 @@
 """T69 - the sounds of the map and the menus: signs and pages of text, things
 that won't budge, keys out of chests, solved puzzles, the torch going out, the
-screens that take START or B, and the dragon's roar and battle song. Each cue
+screens that take START or B, each boss's roar, and the dragon's battle song. Each cue
 is caught by a breakpoint on its function while the game is played to it.
 The last checks cut one effect short with another, which must sound the way it
 does by itself.
@@ -99,9 +99,26 @@ heard = [act(g, x, y, "UP") for x, y in PULLS]
 cue("floor 5's flames", heard, [["sfx_door_unlock"]] * 5 + [["sfx_solved", "sfx_big_door_open"]])
 g.close()
 
+# -- The bosses' roars --------------------------------------------------------
+# (floor, map, the tile below its boss, roar)
+BOSSES = [
+    (1, 0, 12, 6, "goblin"),
+    (2, 0, 10, 4, "owlbear"),
+    (3, 0, 4, 15, "gcube"),
+    (4, 0, 28, 22, "dbeast"),
+    (5, 1, 3, 4, "dknight"),
+    (6, 1, 3, 5, "mflayer"),
+    (7, 0, 27, 8, "beholder"),
+]
+for floor, map_id, x, y, roar in BOSSES:
+    g, _ = start_on(floor, tag=f"t69r{floor}")
+    reenter_floor(g, floor, x, y, map_id=map_id)
+    cue(f"floor {floor}'s boss roars", act(g, x, y, "UP"), [f"sfx_roar_{roar}"])
+    g.close()
+
 # -- The dragon --------------------------------------------------------------
 g, _ = start_on(8, tag="t69h", level=60)
-cue("the dragon roars", act(g, 8, 4, "UP"), ["sfx_dragon_roar"])
+cue("the dragon roars", act(g, 8, 4, "UP"), ["sfx_title_fire"])
 g.close_textboxes()
 g.wait_for(lambda: g.gs() == GS["BATTLE"], 900)
 chk("T69 the dragon's fight has its own song", g.rd8(SONG) == DRAGON_SONG, g.rd8(SONG))

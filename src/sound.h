@@ -60,6 +60,12 @@ void sfx_found(void);
 void sfx_torch_out(void);
 void sfx_locked(void);
 void sfx_text(void);
-void sfx_dragon_roar(void);
+void sfx_roar_goblin(void);
+void sfx_roar_owlbear(void);
+void sfx_roar_gcube(void);
+void sfx_roar_dbeast(void);
+void sfx_roar_dknight(void);
+void sfx_roar_mflayer(void);
+void sfx_roar_beholder(void);
 
 #endif

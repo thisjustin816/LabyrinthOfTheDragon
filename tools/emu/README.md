@@ -83,7 +83,7 @@ numbered in the order they were written:
 | t33 | a death knight rising from any killing blow: outright kills, area attacks, and single hits |
 | t34 | a stat lowered for a monster's roll staying itself past 99 and 127 |
 | t35 | the dragon taking Quivering Palm's and Disintegrate's damage but never their outright kill |
-| t36 | the dragon's fire breath playing the title screen's fire sound while the kobold's spit, the sorcerer's Fireball, and the death knight's hellfire orb keep the magic hit |
+| t36 | the dragon's fire breath and frightening roar playing the title screen's fire sound while the kobold's spit, the sorcerer's Fireball, and the death knight's hellfire orb keep the magic hit |
 | t37 | a direction held from one battle menu into the next, into a fight, or through a round leaving the new menu's cursor alone until it is pressed again, while a thumb rolled onto another direction moves it at once |
 | t38 | Open Palm opening with its own line, and a trip reading after the damage, on a page of its own when the damage line leaves no room, and never after a phased, killing, or death knight-raising blow |
 | t39 | the title and file screens' frames counting toward the seed a floor's first step draws, the first fight after the same save changing with the title wait alone, and nothing rolling or counting on its own once play begins |
@@ -92,7 +92,7 @@ numbered in the order they were written:
 | t42 | a floor 8 healing mirror used before the floor loads afresh staying used and drawn dull, its refusal read word for word down to the ellipsis, while an unused one still heals, and a save loaded after QUIT drawing its mirrors as that save left them |
 | t43 | floor 7's elite giving a haste potion, an ATK up, and a DEF up, and its textbox naming all three |
 | t44 | floors 2 to 6's elites, beaten again by a hero who already knows their ability, saying "You've learned all it can teach." instead of teaching it over |
-| t45 | floor 8's gauntlet: bright bones on each waiting fight, each fight's home-floor roar and line before it starts, dim bones and no second fight after a win, a save keeping the dim bones, and every fight back with bright bones when the floor loads afresh |
+| t45 | floor 8's gauntlet: bright bones on each waiting fight, each boss's own roar and line before it starts, dim bones and no second fight after a win, a save keeping the dim bones, and every fight back with bright bones when the floor loads afresh |
 | t46 | every class's basic attack and six abilities playing a sound when they work: the class's hit sound for damage, Action Surge's own sound, the powerup sound for buffs, the special critical sound for an outright kill, the miss sound for a miss or a blow the displacer beast phases out of, and the fail sound for Trip Attack against an immune monster, Sleetstorm against the immune cube, and a Wild Magic surge that fizzles |
 | t47 | lost turns playing the fail sound, for the goblin or the hero knocked down, getting up, paralyzed, or frozen by fear, the goblin slipping on Sleetstorm's ice or staring in a confused stupor, and the hero mumbling while confused or blocked from fleeing, plus a confused blow on oneself playing the melee hit |
 | t48 | a frightened boss, the gauntlet goblin and the dragon, trying to run and never getting away, with the fight going on, while a wandering monster on floor 1 still can |
@@ -116,7 +116,7 @@ numbered in the order they were written:
 | t66 | floor 4's elite door: open for the central and east levers in either order, shut when the west lever is pulled or a lever is pulled twice |
 | t67 | what a death keeps and puts back, against the manual's "If you fall": the hero wakes at floor 1's entrance with level, abilities, items and torch (out), loses the magic keys, floor 1's own chests, doors, levers, sconces and bosses, and the last floor's mirrors stay used |
 | t68 | the song on each screen, the dungeon song carrying on after a fight, every sound effect sounding the same over the music as without it and giving its channels back, SELECT in the menu turning the music off and on, and that setting lasting through a power cycle without touching the saves |
-| t69 | the sounds of signs, locks, keys, solved puzzles, the torch going out, and START and B on the opening screens, the dragon's roar and song, and an effect cut short by another leaving nothing of itself behind, and text never cutting one short |
+| t69 | the sounds of signs, locks, keys, solved puzzles, the torch going out, and START and B on the opening screens, each boss's roar, the dragon's song, and an effect cut short by another leaving nothing of itself behind, and text never cutting one short |
 
 ### Pitfalls
 
