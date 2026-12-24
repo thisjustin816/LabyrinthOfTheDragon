@@ -5,6 +5,7 @@
 
 #include "core.h"
 #include "credits.h"
+#include "music.h"
 #include "palette.h"
 #include "sound.h"
 #include "strings.h"
@@ -109,6 +110,7 @@ void next_text_page(void) {
 }
 
 void initialize_credits(void) {
+  music_play(SONG_TITLE);
   fade_out();
   game_state = GAME_STATE_CREDITS;
   credits_state = CREDITS_INIT;

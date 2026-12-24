@@ -5,6 +5,7 @@
 *.gb
 *.gbc
 data/strings_*.c
+data/songs.c
 src/strings.h
 res/tiles/*
 src/tables.c

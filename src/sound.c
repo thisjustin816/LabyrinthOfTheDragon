@@ -1,6 +1,7 @@
 #pragma bank 30
 
 #include "core.h"
+#include "music.h"
 #include "sound.h"
 
 /**
@@ -131,12 +132,28 @@ void register_init(SoundRegister *r, uint8_t *data) {
  */
 Timer sound_update_timer;
 
+/**
+ * Timer interrupt, 512 times a second. The effects and the music's channels
+ * each take one tick in four, to keep every tick short. The music's ticks also
+ * let other interrupts in, so the battle screen's LCD interrupt still splits
+ * the screen on its own line. Neither it nor VBlank switches banks.
+ */
 void update_sound_isr(void) NONBANKED {
-  if (!update_timer(sound_update_timer))
-    return;
-  reset_timer(sound_update_timer);
-
   uint8_t _prev_bank = CURRENT_BANK;
+
+  if (!update_timer(sound_update_timer)) {
+    SWITCH_ROM(MUSIC_BANK);
+    enable_interrupts();
+    if (sound_update_timer.counter == 3)
+      music_update_ch1();
+    else if (sound_update_timer.counter == 2)
+      music_update_ch2();
+    else
+      music_update_ch3_ch4();
+    SWITCH_ROM(_prev_bank);
+    return;
+  }
+  reset_timer(sound_update_timer);
 
   SWITCH_ROM(BANK_30);
 
@@ -165,8 +182,10 @@ void sound_init(void) NONBANKED {
   NR52_REG = 0b10000000;
   // SO1 & SO2 on at maximum volume
   NR50_REG = 0b01110111;
-  // Send channels 1, 2 & 4 to both SO1 & SO2
+  // Send every channel to both SO1 & SO2
   NR51_REG = 0b11111111;
+
+  music_init();
 
   init_timer(sound_update_timer, 4);
   add_TIM(update_sound_isr);
@@ -200,6 +219,7 @@ const uint8_t sfx_stairs_nr44[] = {
 };
 
 void sfx_stairs(void) {
+  music_yield(SFX_CH4, 93);
   NR41_REG = 0x00;
   NR43_REG = (2 << 4)| 3;
   register_init(&nr42, sfx_stairs_nr42);
@@ -207,6 +227,7 @@ void sfx_stairs(void) {
 }
 
 void sfx_error(void) {
+  music_yield(SFX_CH1, 22);
   NR11_REG = 0;
   NR12_REG = 0xA1;
   NR13_REG = 0x2C;
@@ -214,6 +235,7 @@ void sfx_error(void) {
 }
 
 void sfx_wall_hit(void) {
+  music_yield(SFX_CH1, 18);
   NR10_REG = 0b00111011;
   NR11_REG = 0b10000000;
   NR12_REG = 0x71;
@@ -240,6 +262,7 @@ const uint8_t sfx_menu_move_nr14[] = {
 };
 
 void sfx_menu_move(void) {
+  music_yield(SFX_CH1, 13);
   NR10_REG = 0;
   NR11_REG = 0b01000000 | 50;
   NR12_REG = envelope(8, 0, 1);
@@ -262,6 +285,7 @@ const uint8_t sfx_next_round_nr14[] = {
 };
 
 void sfx_next_round(void) {
+  music_yield(SFX_CH1, 45);
   NR10_REG = 0;
   NR11_REG = 0b01000000 | 0;
   NR12_REG = envelope(7, 0, 6);
@@ -296,6 +320,7 @@ const uint8_t sfx_transporter_nr14[] = {
 };
 
 void sfx_no_no_square(void) {
+  music_yield(SFX_CH1, 37);
   NR10_REG = 0;
   NR11_REG = 0b01000000 | 0;
   NR12_REG = envelope(7, 0, 6);
@@ -352,6 +377,8 @@ const uint8_t sfx_melee_attack_nr14[] = {
 };
 
 void sfx_melee_attack(void) {
+  music_yield(SFX_CH1, 52);
+  music_yield(SFX_CH4, 43);
   NR41_REG = 63;
   register_init(&nr42, sfx_melee_attack_nr42);
   register_init(&nr43, sfx_melee_attack_nr43);
@@ -365,6 +392,7 @@ void sfx_melee_attack(void) {
 }
 
 void sfx_monster_death(void) {
+  music_yield(SFX_CH4, 75);
   NR41_REG = 0;
   NR42_REG = envelope(12, 0, 7);
   NR43_REG = noise_freq(8, 0, 1);
@@ -416,6 +444,8 @@ const uint8_t nr24_level_up[] = {
 };
 
 void sfx_level_up(void) {
+  music_yield(SFX_CH1, 116);
+  music_yield(SFX_CH2, 135);
   NR10_REG = 0;
   NR11_REG = 0;
   NR12_REG = envelope(14, 0, 5);
@@ -452,6 +482,7 @@ const uint8_t nr44_light_fire[] = {
 };
 
 void sfx_light_fire(void) {
+  music_yield(SFX_CH4, 35);
   register_init(&nr41, nr41_light_fire);
   register_init(&nr42, nr42_light_fire);
   register_init(&nr43, nr43_light_fire);
@@ -473,6 +504,7 @@ const uint8_t nr14_chest_open[] = {
 };
 
 void sfx_open_chest(void) {
+  music_yield(SFX_CH1, 48);
   NR10_REG = 0;
   NR11_REG = 0;
   NR12_REG = envelope(14, 0, 1);
@@ -506,6 +538,7 @@ const uint8_t nr44_door_unlock[] = {
 };
 
 void sfx_door_unlock(void) {
+  music_yield(SFX_CH4, 43);
   NR41_REG = 0;
   register_init(&nr42, nr42_door_unlock);
   register_init(&nr43, nr43_door_unlock);
@@ -513,6 +546,7 @@ void sfx_door_unlock(void) {
 }
 
 void sfx_big_door_open(void) {
+  music_yield(SFX_CH4, 48);
   NR41_REG = 0;
   NR42_REG = envelope(11, 0, 2);
   NR43_REG = noise_freq(9, 1, 1);
@@ -560,6 +594,7 @@ const uint8_t nr44_battle_start[] = {
 };
 
 void sfx_start_battle(void) {
+  music_yield(SFX_CH4, 142);
   NR41_REG = 0;
   register_init(&nr42, nr42_battle_start);
   register_init(&nr43, nr43_battle_start);
@@ -587,6 +622,7 @@ const uint8_t nr14_monster_attack[] = {
 };
 
 void sfx_monster_attack1(void) {
+  music_yield(SFX_CH1, 37);
   register_init(&nr10, nr10_monster_attack1);
   NR11_REG = 0;
   register_init(&nr12, nr12_monster_attack1);
@@ -595,6 +631,7 @@ void sfx_monster_attack1(void) {
 }
 
 void sfx_monster_critical(void) {
+  music_yield(SFX_CH4, 82);
   NR41_REG = 0;
   NR42_REG = envelope(13, 0, 3);
   NR43_REG = noise_freq(8, 1, 2);
@@ -627,6 +664,7 @@ const uint8_t nr14_monster_attack2[] = {
 
 
 void sfx_monster_attack2(void) {
+  music_yield(SFX_CH1, 45);
   NR10_REG = 0;
   NR11_REG = 0;
   NR12_REG = envelope(9, 0, 1);
@@ -650,6 +688,8 @@ const uint8_t trigger_battle_success[] = {
 };
 
 void sfx_battle_success(void) {
+  music_yield(SFX_CH1, 93);
+  music_yield(SFX_CH2, 93);
   NR10_REG = 0;
   NR11_REG = 0;
   NR13_REG = 0x05;
@@ -702,6 +742,7 @@ const uint8_t trigger_battle_death[] = {
 };
 
 void sfx_battle_death(void) {
+  music_yield(SFX_CH1, 210);
   NR10_REG = 0;
   NR11_REG = 0;
   register_init(&nr12, env_battle_death);
@@ -724,6 +765,7 @@ const uint8_t trigger_monster_fail[] = {
 };
 
 void sfx_monster_fail(void) {
+  music_yield(SFX_CH1, 50);
   NR11_REG = 0;
   NR12_REG = envelope(13, 0, 1);
   register_init(&nr13, freq_monster_fail);
@@ -767,6 +809,7 @@ const uint8_t trigger_action_surge[] = {
 };
 
 void sfx_action_surge(void) {
+  music_yield(SFX_CH4, 54);
   NR41_REG = 0;
   register_init(&nr42, env_action_surge);
   register_init(&nr43, freq_action_surge);
@@ -786,6 +829,7 @@ const uint8_t trigger_miss[] = {
 };
 
 void sfx_miss(void) {
+  music_yield(SFX_CH1, 39);
   NR10_REG = 0;
   NR11_REG = 0;
   NR12_REG = envelope(12, 0, 1);
@@ -837,6 +881,8 @@ static const uint8_t trigger_heal2[] = {
 };
 
 void sfx_heal(void) {
+  music_yield(SFX_CH1, 69);
+  music_yield(SFX_CH2, 90);
   NR10_REG = 0;
   NR11_REG = 0;
   NR12_REG = envelope(10, 0, 1);
@@ -903,6 +949,8 @@ static const uint8_t trigger_big_powerup2[] = {
 };
 
 void sfx_big_powerup(void) {
+  music_yield(SFX_CH1, 56);
+  music_yield(SFX_CH2, 82);
   NR10_REG = 0;
   NR11_REG = 0;
   NR12_REG = envelope(10, 0, 1);
@@ -915,6 +963,7 @@ void sfx_big_powerup(void) {
 }
 
 void sfx_mid_powerup(void) {
+  music_yield(SFX_CH1, 56);
   NR10_REG = sweep(7, 0, 7);
   NR11_REG = 0;
   NR12_REG = envelope(13, 0, 2);
@@ -923,6 +972,7 @@ void sfx_mid_powerup(void) {
 }
 
 void sfx_poison_spray(void) {
+  music_yield(SFX_CH4, 52);
   NR41_REG = 0;
   NR42_REG = envelope(12, 0, 2);
   NR43_REG = noise_freq(2, 0, 1);
@@ -942,6 +992,8 @@ const uint8_t monk_strike_trigger[] = {
 };
 
 void sfx_monk_strike(void) {
+  music_yield(SFX_CH1, 26);
+  music_yield(SFX_CH4, 67);
   // Punch 1
   NR10_REG = sweep(1, 1, 3);
   NR11_REG = 0;
@@ -969,6 +1021,7 @@ static const uint8_t trigger_evade[] = {
 };
 
 void sfx_evade(void) {
+  music_yield(SFX_CH4, 37);
   NR41_REG = 0x00;
   NR43_REG = (2 << 4)| 3;
   register_init(&nr42, env_evade);
@@ -1019,6 +1072,8 @@ static const uint8_t trigger_magic_missile2[] = {
 };
 
 void sfx_magic_missile(void) {
+  music_yield(SFX_CH1, 69);
+  music_yield(SFX_CH2, 90);
   NR10_REG = 0;
   NR11_REG = 0;
   NR12_REG = envelope(10, 0, 1);
@@ -1050,6 +1105,7 @@ static const uint8_t trigger_falling[] = {
 };
 
 void sfx_falling(void) {
+  music_yield(SFX_CH1, 73);
   NR10_REG = 0;
   NR11_REG = 0;
   NR12_REG = envelope(10, 0, 2);
@@ -1088,6 +1144,7 @@ const uint8_t trigger_title_fire[] = {
 };
 
 void sfx_title_fire(void) {
+  music_yield(SFX_CH4, 189);
   NR41_REG = 0;
   NR42_REG = envelope(12, 0, 7);
   register_init(&nr43, noise_title_fire);

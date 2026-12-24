@@ -12,6 +12,7 @@
 #include "encounter.h"
 #include "map.h"
 #include "monster.h"
+#include "music.h"
 #include "palette.h"
 #include "sound.h"
 #include "strings.h"
@@ -1381,6 +1382,7 @@ void initialize_battle(void) {
   fade_in();
   game_state = GAME_STATE_BATTLE;
   player_died = false;
+  music_play(SONG_BATTLE);
 
   DISPLAY_ON;
 }
@@ -1437,6 +1439,7 @@ void update_battle(void) NONBANKED {
     break;
   case BATTLE_NEXT_TURN:
     if (encounter.player_died) {
+      music_stop();
       play_sound(sfx_battle_death);
       sprintf(rewards_buf, "You died.");
       text_writer.print(rewards_buf);
@@ -1445,12 +1448,14 @@ void update_battle(void) NONBANKED {
     }
 
     if (encounter.victory) {
+      music_stop();
       apply_rewards();
       battle_state = BATTLE_REWARDS;
       return;
     }
 
     if (encounter.player_fled) {
+      music_stop();
       init_timer(effect_delay_timer, FLEE_DELAY_FRAMES);
       battle_state = BATTLE_PLAYER_FLED;
       return;

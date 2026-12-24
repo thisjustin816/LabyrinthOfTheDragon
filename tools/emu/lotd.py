@@ -355,7 +355,9 @@ class Game:
 
     def power_cycle(self, tag=None):
         """Simulate power off/on with battery-backed SRAM preserved."""
-        data = self.sram()
+        # PyBoy refuses a slice that ends on the bank's last byte, which the
+        # game never uses.
+        data = self.sram(SRAM_BANK_SIZE - 1)
         self.close()
         self.__init__(self.rom, tag or self.tag, sram=data)
         return self

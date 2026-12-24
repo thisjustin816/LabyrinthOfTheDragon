@@ -15,6 +15,7 @@
 #include "main_menu.h"
 #include "map.h"
 #include "save.h"
+#include "music.h"
 #include "sound.h"
 #include "title_screen.h"
 
@@ -2522,6 +2523,7 @@ static void initialize_world_map(void) {
 
 void init_world_map(void) NONBANKED {
   SWITCH_ROM(MAP_SYSTEM_BANK);
+  music_play(SONG_DUNGEON);
   initialize_world_map();
   execute_on_init = true;
   map_state = MAP_STATE_WAITING;
@@ -2534,6 +2536,7 @@ void return_from_battle(void) NONBANKED {
     move_direction = HERE;
     set_move_vram_bg_priority(local_tiles->attr);
   }
+  music_resume(SONG_DUNGEON);
   map_fade_in(MAP_STATE_WAITING);
 }
 
@@ -2553,6 +2556,7 @@ void return_from_death(void) NONBANKED {
   set_active_floor(&bank_floor1);
   execute_on_init = true;
   initialize_world_map();
+  music_play(SONG_DUNGEON);
 
   map_fade_in(MAP_STATE_WAITING);
 }
@@ -2678,6 +2682,7 @@ void update_map(void) {
     return;
   case MAP_STATE_INITIATE_BATTLE:
     init_timer(battle_wait_timer, 30);
+    music_pause();
     play_sound(sfx_start_battle);
     map_fade_out(MAP_STATE_START_BATTLE);
     return;
