@@ -30,15 +30,16 @@ MON0 = SYM["encounter"] + 1
 M_TYPE, M_HP, M_TARGET_HP = 0, 14, 16
 BATTLE_MENU = 2                      # BATTLE_STATE_MENU, src/battle.h
 
-ROARS = {"sfx_monster_attack1": "attack1", "sfx_monster_attack2": "attack2"}
+# The sounds a fight could open with: any boss's roar, or a common growl.
+ROARS = [n for n in SYM if n.startswith("sfx_roar_")] + ["sfx_monster_attack1", "sfx_monster_attack2"]
 # (name, tile, MonsterType, (namespace, key) of its line, roar)
 FIGHTS = [
-    ("goblin", (2, 27), 1, ("floor_common", "growl"), "attack1"),
-    ("owlbear", (14, 27), 4, ("floor2", "boss_msg"), "attack2"),
-    ("gelatinous cube", (3, 22), 5, ("floor3", "boss"), "attack2"),
-    ("displacer beast", (13, 22), 6, ("floor4", "boss"), "attack2"),
-    ("death knight", (4, 17), 8, ("floor5", "boss"), "attack2"),
-    ("mind flayer", (12, 17), 9, ("floor6", "boss"), "attack2"),
+    ("goblin", (2, 27), 1, ("floor_common", "growl"), "sfx_roar_goblin"),
+    ("owlbear", (14, 27), 4, ("floor2", "boss_msg"), "sfx_roar_owlbear"),
+    ("gelatinous cube", (3, 22), 5, ("floor3", "boss"), "sfx_roar_gcube"),
+    ("displacer beast", (13, 22), 6, ("floor4", "boss"), "sfx_roar_dbeast"),
+    ("death knight", (4, 17), 8, ("floor5", "boss"), "sfx_roar_dknight"),
+    ("mind flayer", (12, 17), 9, ("floor6", "boss"), "sfx_roar_mflayer"),
 ]
 
 
@@ -55,7 +56,7 @@ def enter(g, tile):
     mark = len(heard)
     g.step("LEFT")
     pages = read_textbox(g) if g.ms() in (MS["TEXTBOX"], MS["TEXTBOX_OPEN"]) else []
-    roars = [ROARS[sound] for _, sound in heard[mark:] if sound in ROARS]
+    roars = [sound for _, sound in heard[mark:] if sound in ROARS]
     fought = g.wait_for(lambda: g.gs() == GS["BATTLE"] and g.rd8(SYM["battle_state"]) == BATTLE_MENU, 900)
     return pages, roars, fought
 

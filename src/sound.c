@@ -37,6 +37,14 @@
   (uint8_t)((((shift) & 0xF) << 4) | ((steps & 0x1) << 3) | (ratio & 0x3))
 
 /**
+ * The two register values of a pulse channel's pitch, in hertz. `hz_start` is
+ * the high one with the bit that starts the note and its envelope.
+ */
+#define hz_low(f) (uint8_t)(2048 - 131072 / (f))
+#define hz_high(f) (uint8_t)((2048 - 131072 / (f)) >> 8)
+#define hz_start(f) (uint8_t)(0x80 | hz_high(f))
+
+/**
  * Sound register data structure.
  */
 typedef struct SoundRegister {
@@ -1378,96 +1386,507 @@ void sfx_text(void) {
   NR14_REG = 0xC7;
 }
 
-static const uint8_t env_dragon_roar[] = {
-  84, envelope(12, 0, 0),
-  1, envelope(12, 0, 3),
+// Boss roars. The dragon roars with sfx_title_fire.
+
+/**
+ * Plays a pulse voice from its tables: the volumes, and the two halves of the
+ * pitch.
+ */
+static void play_voice(
+  SfxChannel channel,
+  uint8_t duty,
+  uint8_t *env,
+  uint8_t *low,
+  uint8_t *high,
+  uint8_t updates
+) {
+  take_channel(channel, updates);
+  if (channel == SFX_CH1) {
+    NR10_REG = 0;
+    NR11_REG = duty;
+    register_init(&nr12, env);
+    register_init(&nr13, low);
+    register_init(&nr14, high);
+  } else {
+    NR21_REG = duty;
+    register_init(&nr22, env);
+    register_init(&nr23, low);
+    register_init(&nr24, high);
+  }
+}
+
+static const uint8_t env_goblin[] = {
+  40, envelope(13, 0, 0), 1, envelope(13, 0, 2),
   SOUND_END
 };
 
-static const uint8_t freq_dragon_roar[] = {
-  7, 0x58,
-  7, 0x96,
-  7, 0xE7,
-  7, 0x28,
-  7, 0x96,
-  7, 0x90,
-  7, 0x13,
-  7, 0xAC,
-  7, 0x28,
-  7, 0x81,
-  7, 0xE6,
-  7, 0x4E,
-  12, 0x96,
-  12, 0xE7,
-  12, 0x20,
-  12, 0x50,
-  12, 0x70,
-  12, 0xB0,
+static const uint8_t low_goblin[] = {
+  2, hz_low(120), 2, hz_low(95), 2, hz_low(135), 2, hz_low(107), 2, hz_low(151), 2, hz_low(120),
+  2, hz_low(169), 2, hz_low(134), 2, hz_low(190), 2, hz_low(139), 2, hz_low(181), 2, hz_low(132),
+  2, hz_low(172), 2, hz_low(126), 2, hz_low(164), 2, hz_low(120), 2, hz_low(156), 2, hz_low(114),
+  2, hz_low(149), 2, hz_low(109), 2, hz_low(141), 2, hz_low(103), 2, hz_low(135), 2, hz_low(98),
+  2, hz_low(128), 2, hz_low(94), 2, hz_low(123), 2, hz_low(91), 2, hz_low(119), 2, hz_low(88),
+  2, hz_low(116), 2, hz_low(85), 2, hz_low(112), 2, hz_low(83), 2, hz_low(109), 2, hz_low(80),
+  2, hz_low(106), 2, hz_low(78), 2, hz_low(102), 2, hz_low(76), 2, hz_low(99), 2, hz_low(73),
+  2, hz_low(96), 2, hz_low(71), 2, hz_low(93),
   SOUND_END
 };
 
-static const uint8_t trigger_dragon_roar[] = {
-  7, 0x83,
-  7, 0x04,
-  7, 0x03,
-  7, 0x05,
-  7, 0x04,
-  7, 0x05,
-  7, 0x05,
-  7, 0x05,
-  7, 0x05,
-  7, 0x05,
-  7, 0x04,
-  7, 0x05,
-  12, 0x84,
-  12, 0x03,
-  12, 0x03,
-  12, 0x02,
-  12, 0x01,
-  12, 0x00,
+static const uint8_t high_goblin[] = {
+  2, hz_start(120), 2, hz_high(95), 2, hz_high(135), 2, hz_high(107), 2, hz_high(151), 2, hz_high(120),
+  2, hz_high(169), 2, hz_high(134), 2, hz_high(190), 2, hz_high(139), 2, hz_high(181), 2, hz_high(132),
+  2, hz_high(172), 2, hz_high(126), 2, hz_high(164), 2, hz_high(120), 2, hz_high(156), 2, hz_high(114),
+  2, hz_high(149), 2, hz_high(109), 2, hz_start(141), 2, hz_high(103), 2, hz_high(135), 2, hz_high(98),
+  2, hz_high(128), 2, hz_high(94), 2, hz_high(123), 2, hz_high(91), 2, hz_high(119), 2, hz_high(88),
+  2, hz_high(116), 2, hz_high(85), 2, hz_high(112), 2, hz_high(83), 2, hz_high(109), 2, hz_high(80),
+  2, hz_high(106), 2, hz_high(78), 2, hz_high(102), 2, hz_high(76), 2, hz_high(99), 2, hz_high(73),
+  2, hz_high(96), 2, hz_high(71), 2, hz_high(93),
   SOUND_END
 };
 
-static const uint8_t env_dragon_roar2[] = {
-  20, envelope(3, 1, 1),
-  64, envelope(15, 0, 0),
-  1, envelope(15, 0, 3),
+static const uint8_t env_goblin_noise[] = {
+  40, envelope(8, 0, 0), 1, envelope(8, 0, 3),
   SOUND_END
 };
 
-static const uint8_t noise_dragon_roar[] = {
-  20, noise_freq(6, 0, 1),
-  12, noise_freq(5, 0, 2),
-  12, noise_freq(5, 0, 1),
-  12, noise_freq(5, 0, 2),
-  12, noise_freq(5, 0, 1),
-  16, noise_freq(5, 0, 2),
-  24, noise_freq(6, 0, 1),
-  24, noise_freq(6, 0, 2),
-  24, noise_freq(7, 0, 1),
+static const uint8_t noise_goblin[] = {
+  16, noise_freq(6, 0, 1), 16, noise_freq(5, 0, 2), 40, noise_freq(6, 0, 2),
   SOUND_END
 };
 
-static const uint8_t trigger_dragon_roar2[] = {
-  20, 0x80,
-  64, 0x80,
-  1, 0x80,
+static const uint8_t trigger_goblin_noise[] = {
+  40, 0x80, 1, 0x80,
   SOUND_END
 };
 
-void sfx_dragon_roar(void) {
-  take_channel(SFX_CH1, 175);
-  NR10_REG = 0;
-  NR11_REG = 0b01000000;
-  register_init(&nr12, env_dragon_roar);
-  register_init(&nr13, freq_dragon_roar);
-  register_init(&nr14, trigger_dragon_roar);
-
-  take_channel(SFX_CH4, 175);
+/**
+ * The goblin: a short, gruff growl.
+ */
+void sfx_roar_goblin(void) {
+  play_voice(SFX_CH1, 0b01000000, env_goblin, low_goblin, high_goblin, 94);
+  take_channel(SFX_CH4, 90);
   NR41_REG = 0;
-  register_init(&nr42, env_dragon_roar2);
-  register_init(&nr43, noise_dragon_roar);
-  register_init(&nr44, trigger_dragon_roar2);
+  register_init(&nr42, env_goblin_noise);
+  register_init(&nr43, noise_goblin);
+  register_init(&nr44, trigger_goblin_noise);
+}
+
+static const uint8_t env_owlbear[] = {
+  76, envelope(12, 0, 0), 1, envelope(12, 0, 3),
+  SOUND_END
+};
+
+static const uint8_t low_owlbear[] = {
+  3, hz_low(1100), 3, hz_low(1126), 3, hz_low(1451), 3, hz_low(1485), 3, hz_low(1915), 3, hz_low(1865),
+  3, hz_low(2073), 3, hz_low(1829), 3, hz_low(2033), 3, hz_low(1793), 3, hz_low(1993), 3, hz_low(1759),
+  3, hz_low(1955), 3, hz_low(1725), 3, hz_low(1917), 3, hz_low(1691), 3, hz_low(1880), 3, hz_low(1659),
+  3, hz_low(1844), 3, hz_low(1626), 3, hz_low(1808), 3, hz_low(1595), 3, hz_low(1773), 3, hz_low(1564),
+  3, hz_low(1694), 1, hz_low(1437), 2, hz_low(1437), 3, hz_low(1536), 3, hz_low(1304), 3, hz_low(1394),
+  3, hz_low(1182), 3, hz_low(1264), 3, hz_low(1072), 3, hz_low(1146), 3, hz_low(973), 3, hz_low(1040),
+  3, hz_low(882), 3, hz_low(943), 3, hz_low(800), 3, hz_low(855), 3, hz_low(726), 3, hz_low(776),
+  3, hz_low(658), 3, hz_low(704), 3, hz_low(597), 3, hz_low(638), 3, hz_low(541), 3, hz_low(579),
+  3, hz_low(491), 3, hz_low(525),
+  SOUND_END
+};
+
+static const uint8_t high_owlbear[] = {
+  3, hz_start(1100), 3, hz_high(1126), 3, hz_high(1451), 3, hz_high(1485), 3, hz_high(1915), 3, hz_high(1865),
+  3, hz_high(2073), 3, hz_high(1829), 3, hz_high(2033), 3, hz_high(1793), 3, hz_high(1993), 3, hz_high(1759),
+  3, hz_high(1955), 3, hz_high(1725), 3, hz_high(1917), 3, hz_high(1691), 3, hz_high(1880), 3, hz_high(1659),
+  3, hz_high(1844), 3, hz_high(1626), 3, hz_high(1808), 3, hz_high(1595), 3, hz_high(1773), 3, hz_high(1564),
+  3, hz_high(1694), 1, hz_high(1437), 2, hz_start(1437), 3, hz_high(1536), 3, hz_high(1304), 3, hz_high(1394),
+  3, hz_high(1182), 3, hz_high(1264), 3, hz_high(1072), 3, hz_high(1146), 3, hz_high(973), 3, hz_high(1040),
+  3, hz_high(882), 3, hz_high(943), 3, hz_high(800), 3, hz_high(855), 3, hz_high(726), 3, hz_high(776),
+  3, hz_high(658), 3, hz_high(704), 3, hz_high(597), 3, hz_high(638), 3, hz_high(541), 3, hz_high(579),
+  3, hz_high(491), 3, hz_high(525),
+  SOUND_END
+};
+
+static const uint8_t env_owlbear_noise[] = {
+  76, envelope(7, 0, 0), 1, envelope(7, 0, 3),
+  SOUND_END
+};
+
+static const uint8_t noise_owlbear[] = {
+  14, noise_freq(3, 0, 1), 60, noise_freq(2, 0, 1), 40, noise_freq(3, 0, 2),
+  SOUND_END
+};
+
+static const uint8_t trigger_owlbear_noise[] = {
+  76, 0x80, 1, 0x80,
+  SOUND_END
+};
+
+/**
+ * The owlbear: a screech that breaks and falls.
+ */
+void sfx_roar_owlbear(void) {
+  play_voice(SFX_CH1, 0b00000000, env_owlbear, low_owlbear, high_owlbear, 150);
+  take_channel(SFX_CH4, 120);
+  NR41_REG = 0;
+  register_init(&nr42, env_owlbear_noise);
+  register_init(&nr43, noise_owlbear);
+  register_init(&nr44, trigger_owlbear_noise);
+}
+
+static const uint8_t env_gcube[] = {
+  52, envelope(12, 0, 3), 52, envelope(12, 0, 3),
+  SOUND_END
+};
+
+static const uint8_t low_gcube[] = {
+  2, hz_low(190), 2, hz_low(232), 2, hz_low(282), 2, hz_low(344), 2, hz_low(420), 2, hz_low(361),
+  2, hz_low(311), 2, hz_low(267), 2, hz_low(230), 2, hz_low(261), 2, hz_low(296), 2, hz_low(335),
+  2, hz_low(380), 2, hz_low(315), 2, hz_low(262), 2, hz_low(217), 2, hz_low(180), 2, hz_low(205),
+  2, hz_low(232), 2, hz_low(264), 2, hz_low(300), 2, hz_low(280), 2, hz_low(262), 2, hz_low(245),
+  2, hz_low(229), 2, hz_low(214), 2, hz_low(152), 2, hz_low(185), 2, hz_low(226), 2, hz_low(276),
+  2, hz_low(336), 2, hz_low(289), 2, hz_low(249), 2, hz_low(214), 2, hz_low(184), 2, hz_low(209),
+  2, hz_low(237), 2, hz_low(268), 2, hz_low(304), 2, hz_low(252), 2, hz_low(209), 2, hz_low(174),
+  2, hz_low(144), 2, hz_low(172), 2, hz_low(204), 2, hz_low(243), 2, hz_low(290), 2, hz_low(246),
+  2, hz_low(209), 2, hz_low(177), 2, hz_low(150), 2, hz_low(165), 2, hz_low(181), 2, hz_low(199),
+  2, hz_low(218), 2, hz_low(240), 2, hz_low(212), 2, hz_low(188), 2, hz_low(166), 2, hz_low(147),
+  2, hz_low(130), 2, hz_low(138), 2, hz_low(148), 2, hz_low(157), 2, hz_low(167), 2, hz_low(178),
+  2, hz_low(190), 2, hz_low(173), 2, hz_low(158), 2, hz_low(145), 2, hz_low(132), 2, hz_low(120),
+  2, hz_low(110), 2, hz_low(108), 2, hz_low(106), 2, hz_low(104), 2, hz_low(102), 2, hz_low(100),
+  2, hz_low(99), 2, hz_low(97), 2, hz_low(95), 2, hz_low(93), 2, hz_low(92),
+  SOUND_END
+};
+
+static const uint8_t high_gcube[] = {
+  2, hz_start(190), 2, hz_high(232), 2, hz_high(282), 2, hz_high(344), 2, hz_high(420), 2, hz_high(361),
+  2, hz_high(311), 2, hz_high(267), 2, hz_high(230), 2, hz_high(261), 2, hz_high(296), 2, hz_high(335),
+  2, hz_high(380), 2, hz_high(315), 2, hz_high(262), 2, hz_high(217), 2, hz_high(180), 2, hz_high(205),
+  2, hz_high(232), 2, hz_high(264), 2, hz_high(300), 2, hz_high(280), 2, hz_high(262), 2, hz_high(245),
+  2, hz_high(229), 2, hz_high(214), 2, hz_start(152), 2, hz_high(185), 2, hz_high(226), 2, hz_high(276),
+  2, hz_high(336), 2, hz_high(289), 2, hz_high(249), 2, hz_high(214), 2, hz_high(184), 2, hz_high(209),
+  2, hz_high(237), 2, hz_high(268), 2, hz_high(304), 2, hz_high(252), 2, hz_high(209), 2, hz_high(174),
+  2, hz_high(144), 2, hz_high(172), 2, hz_high(204), 2, hz_high(243), 2, hz_high(290), 2, hz_high(246),
+  2, hz_high(209), 2, hz_high(177), 2, hz_high(150), 2, hz_high(165), 2, hz_high(181), 2, hz_high(199),
+  2, hz_high(218), 2, hz_high(240), 2, hz_high(212), 2, hz_high(188), 2, hz_high(166), 2, hz_high(147),
+  2, hz_high(130), 2, hz_high(138), 2, hz_high(148), 2, hz_high(157), 2, hz_high(167), 2, hz_high(178),
+  2, hz_high(190), 2, hz_high(173), 2, hz_high(158), 2, hz_high(145), 2, hz_high(132), 2, hz_high(120),
+  2, hz_high(110), 2, hz_high(108), 2, hz_high(106), 2, hz_high(104), 2, hz_high(102), 2, hz_high(100),
+  2, hz_high(99), 2, hz_high(97), 2, hz_high(95), 2, hz_high(93), 2, hz_high(92),
+  SOUND_END
+};
+
+/**
+ * The gelatinous cube: two wobbles of jelly.
+ */
+void sfx_roar_gcube(void) {
+  play_voice(SFX_CH1, 0b10000000, env_gcube, low_gcube, high_gcube, 126);
+}
+
+static const uint8_t env_dbeast[] = {
+  14, envelope(6, 0, 0), 84, envelope(8, 0, 0), 1, envelope(8, 0, 3),
+  SOUND_END
+};
+
+static const uint8_t low_dbeast[] = {
+  3, hz_low(420), 3, hz_low(476), 3, hz_low(521), 3, hz_low(552), 2, hz_low(583), 1, hz_low(583),
+  3, hz_low(634), 3, hz_low(709), 3, hz_low(797), 3, hz_low(867), 3, hz_low(910), 3, hz_low(950),
+  3, hz_low(939), 3, hz_low(962), 3, hz_low(994), 3, hz_low(998), 3, hz_low(965), 3, hz_low(924),
+  3, hz_low(909), 3, hz_low(930), 3, hz_low(962), 3, hz_low(969), 3, hz_low(939), 3, hz_low(898),
+  3, hz_low(881), 3, hz_low(898), 3, hz_low(930), 3, hz_low(940), 3, hz_low(901), 3, hz_low(826),
+  3, hz_low(774), 3, hz_low(755), 3, hz_low(749), 2, hz_low(729), 1, hz_low(729), 3, hz_low(682),
+  3, hz_low(625), 3, hz_low(584), 3, hz_low(567), 3, hz_low(563), 3, hz_low(549), 3, hz_low(515),
+  3, hz_low(473), 3, hz_low(444), 3, hz_low(433), 3, hz_low(434), 3, hz_low(428), 3, hz_low(407),
+  3, hz_low(377), 3, hz_low(353), 3, hz_low(343),
+  SOUND_END
+};
+
+static const uint8_t high_dbeast[] = {
+  3, hz_start(420), 3, hz_high(476), 3, hz_high(521), 3, hz_high(552), 2, hz_high(583), 1, hz_start(583),
+  3, hz_high(634), 3, hz_high(709), 3, hz_high(797), 3, hz_high(867), 3, hz_high(910), 3, hz_high(950),
+  3, hz_high(939), 3, hz_high(962), 3, hz_high(994), 3, hz_high(998), 3, hz_high(965), 3, hz_high(924),
+  3, hz_high(909), 3, hz_high(930), 3, hz_high(962), 3, hz_high(969), 3, hz_high(939), 3, hz_high(898),
+  3, hz_high(881), 3, hz_high(898), 3, hz_high(930), 3, hz_high(940), 3, hz_high(901), 3, hz_high(826),
+  3, hz_high(774), 3, hz_high(755), 3, hz_high(749), 2, hz_high(729), 1, hz_start(729), 3, hz_high(682),
+  3, hz_high(625), 3, hz_high(584), 3, hz_high(567), 3, hz_high(563), 3, hz_high(549), 3, hz_high(515),
+  3, hz_high(473), 3, hz_high(444), 3, hz_high(433), 3, hz_high(434), 3, hz_high(428), 3, hz_high(407),
+  3, hz_high(377), 3, hz_high(353), 3, hz_high(343),
+  SOUND_END
+};
+
+static const uint8_t env_dbeast2[] = {
+  14, envelope(4, 0, 0), 84, envelope(6, 0, 0), 1, envelope(6, 0, 3),
+  SOUND_END
+};
+
+static const uint8_t low_dbeast2[] = {
+  3, hz_low(452), 3, hz_low(508), 3, hz_low(563), 3, hz_low(611), 2, hz_low(653), 1, hz_low(653),
+  3, hz_low(692), 3, hz_low(736), 3, hz_low(799), 3, hz_low(884), 3, hz_low(986), 3, hz_low(1092),
+  3, hz_low(1090), 3, hz_low(1066), 3, hz_low(1031), 3, hz_low(1000), 3, hz_low(986), 3, hz_low(993),
+  3, hz_low(1014), 3, hz_low(1038), 3, hz_low(1047), 3, hz_low(1035), 3, hz_low(1006), 3, hz_low(972),
+  3, hz_low(949), 3, hz_low(945), 3, hz_low(959), 3, hz_low(982), 3, hz_low(986), 3, hz_low(945),
+  3, hz_low(888), 3, hz_low(824), 3, hz_low(765), 2, hz_low(723), 1, hz_low(723), 3, hz_low(697),
+  3, hz_low(682), 3, hz_low(669), 3, hz_low(648), 3, hz_low(615), 3, hz_low(574), 3, hz_low(532),
+  3, hz_low(497), 3, hz_low(478), 3, hz_low(469), 3, hz_low(465), 3, hz_low(458), 3, hz_low(443),
+  3, hz_low(421), 3, hz_low(394), 3, hz_low(369),
+  SOUND_END
+};
+
+static const uint8_t high_dbeast2[] = {
+  3, hz_start(452), 3, hz_high(508), 3, hz_high(563), 3, hz_high(611), 2, hz_high(653), 1, hz_start(653),
+  3, hz_high(692), 3, hz_high(736), 3, hz_high(799), 3, hz_high(884), 3, hz_high(986), 3, hz_high(1092),
+  3, hz_high(1090), 3, hz_high(1066), 3, hz_high(1031), 3, hz_high(1000), 3, hz_high(986), 3, hz_high(993),
+  3, hz_high(1014), 3, hz_high(1038), 3, hz_high(1047), 3, hz_high(1035), 3, hz_high(1006), 3, hz_high(972),
+  3, hz_high(949), 3, hz_high(945), 3, hz_high(959), 3, hz_high(982), 3, hz_high(986), 3, hz_high(945),
+  3, hz_high(888), 3, hz_high(824), 3, hz_high(765), 2, hz_high(723), 1, hz_start(723), 3, hz_high(697),
+  3, hz_high(682), 3, hz_high(669), 3, hz_high(648), 3, hz_high(615), 3, hz_high(574), 3, hz_high(532),
+  3, hz_high(497), 3, hz_high(478), 3, hz_high(469), 3, hz_high(465), 3, hz_high(458), 3, hz_high(443),
+  3, hz_high(421), 3, hz_high(394), 3, hz_high(369),
+  SOUND_END
+};
+
+static const uint8_t env_dbeast_noise[] = {
+  20, envelope(2, 0, 0), 78, envelope(4, 0, 0), 1, envelope(5, 0, 3),
+  SOUND_END
+};
+
+static const uint8_t noise_dbeast[] = {
+  80, noise_freq(4, 0, 1), 50, noise_freq(3, 0, 1),
+  SOUND_END
+};
+
+static const uint8_t trigger_dbeast_noise[] = {
+  20, 0x80, 78, 0x80, 1, 0x80,
+  SOUND_END
+};
+
+/**
+ * The displacer beast: a yowl in two voices.
+ */
+void sfx_roar_dbeast(void) {
+  play_voice(SFX_CH1, 0b01000000, env_dbeast, low_dbeast, high_dbeast, 148);
+  play_voice(SFX_CH2, 0b01000000, env_dbeast2, low_dbeast2, high_dbeast2, 136);
+  take_channel(SFX_CH4, 130);
+  NR41_REG = 0;
+  register_init(&nr42, env_dbeast_noise);
+  register_init(&nr43, noise_dbeast);
+  register_init(&nr44, trigger_dbeast_noise);
+}
+
+static const uint8_t env_dknight[] = {
+  50, envelope(14, 0, 3), 50, envelope(14, 0, 3), 60, envelope(14, 0, 3),
+  SOUND_END
+};
+
+static const uint8_t low_dknight[] = {
+  50, hz_low(196), 50, hz_low(156), 60, hz_low(131),
+  SOUND_END
+};
+
+static const uint8_t high_dknight[] = {
+  50, hz_start(196), 50, hz_start(156), 60, hz_start(131),
+  SOUND_END
+};
+
+static const uint8_t env_dknight2[] = {
+  50, envelope(11, 0, 3), 50, envelope(11, 0, 3), 60, envelope(11, 0, 3),
+  SOUND_END
+};
+
+static const uint8_t low_dknight2[] = {
+  50, hz_low(208), 50, hz_low(165), 60, hz_low(139),
+  SOUND_END
+};
+
+static const uint8_t high_dknight2[] = {
+  50, hz_start(208), 50, hz_start(165), 60, hz_start(139),
+  SOUND_END
+};
+
+static const uint8_t env_dknight_noise[] = {
+  50, envelope(5, 0, 0), 50, envelope(6, 0, 0), 30, envelope(7, 0, 0), 1, envelope(7, 0, 3),
+  SOUND_END
+};
+
+static const uint8_t noise_dknight[] = {
+  20, noise_freq(6, 0, 1), 20, noise_freq(5, 0, 2), 20, noise_freq(5, 0, 1), 20, noise_freq(5, 0, 2), 20, noise_freq(6, 0, 1), 60, noise_freq(6, 0, 2),
+  SOUND_END
+};
+
+static const uint8_t trigger_dknight_noise[] = {
+  50, 0x80, 50, 0x80, 30, 0x80, 1, 0x80,
+  SOUND_END
+};
+
+/**
+ * The death knight: three tolls that sink, over a cold wind.
+ */
+void sfx_roar_dknight(void) {
+  play_voice(SFX_CH1, 0b10000000, env_dknight, low_dknight, high_dknight, 186);
+  play_voice(SFX_CH2, 0b10000000, env_dknight2, low_dknight2, high_dknight2, 168);
+  take_channel(SFX_CH4, 174);
+  NR41_REG = 0;
+  register_init(&nr42, env_dknight_noise);
+  register_init(&nr43, noise_dknight);
+  register_init(&nr44, trigger_dknight_noise);
+}
+
+static const uint8_t env_mflayer[] = {
+  100, envelope(11, 0, 0), 1, envelope(11, 0, 3),
+  SOUND_END
+};
+
+static const uint8_t low_mflayer[] = {
+  3, hz_low(440), 3, hz_low(488), 3, hz_low(497), 3, hz_low(486), 3, hz_low(507), 3, hz_low(568),
+  3, hz_low(619), 3, hz_low(618), 3, hz_low(609), 3, hz_low(650), 3, hz_low(732), 3, hz_low(780),
+  3, hz_low(767), 3, hz_low(768), 3, hz_low(839), 3, hz_low(910), 3, hz_low(861), 3, hz_low(765),
+  3, hz_low(711), 3, hz_low(719), 3, hz_low(724), 3, hz_low(669), 3, hz_low(595), 3, hz_low(567),
+  3, hz_low(579), 3, hz_low(572), 3, hz_low(518), 3, hz_low(465), 3, hz_low(454), 3, hz_low(465),
+  3, hz_low(471), 3, hz_low(454), 3, hz_low(446), 1, hz_low(479), 2, hz_low(479), 3, hz_low(525),
+  3, hz_low(533), 3, hz_low(510), 3, hz_low(513), 3, hz_low(559), 3, hz_low(605), 3, hz_low(600),
+  3, hz_low(576), 3, hz_low(592), 3, hz_low(652), 3, hz_low(692), 3, hz_low(674), 3, hz_low(653),
+  3, hz_low(688), 3, hz_low(759), 3, hz_low(786), 3, hz_low(756), 3, hz_low(746), 3, hz_low(802),
+  3, hz_low(878), 3, hz_low(889),
+  SOUND_END
+};
+
+static const uint8_t high_mflayer[] = {
+  3, hz_start(440), 3, hz_high(488), 3, hz_high(497), 3, hz_high(486), 3, hz_high(507), 3, hz_high(568),
+  3, hz_high(619), 3, hz_high(618), 3, hz_high(609), 3, hz_high(650), 3, hz_high(732), 3, hz_high(780),
+  3, hz_high(767), 3, hz_high(768), 3, hz_high(839), 3, hz_high(910), 3, hz_high(861), 3, hz_high(765),
+  3, hz_high(711), 3, hz_high(719), 3, hz_high(724), 3, hz_high(669), 3, hz_high(595), 3, hz_high(567),
+  3, hz_high(579), 3, hz_high(572), 3, hz_high(518), 3, hz_high(465), 3, hz_high(454), 3, hz_high(465),
+  3, hz_high(471), 3, hz_high(454), 3, hz_high(446), 1, hz_high(479), 2, hz_start(479), 3, hz_high(525),
+  3, hz_high(533), 3, hz_high(510), 3, hz_high(513), 3, hz_high(559), 3, hz_high(605), 3, hz_high(600),
+  3, hz_high(576), 3, hz_high(592), 3, hz_high(652), 3, hz_high(692), 3, hz_high(674), 3, hz_high(653),
+  3, hz_high(688), 3, hz_high(759), 3, hz_high(786), 3, hz_high(756), 3, hz_high(746), 3, hz_high(802),
+  3, hz_high(878), 3, hz_high(889),
+  SOUND_END
+};
+
+static const uint8_t env_mflayer2[] = {
+  100, envelope(10, 0, 0), 1, envelope(10, 0, 3),
+  SOUND_END
+};
+
+static const uint8_t low_mflayer2[] = {
+  3, hz_low(440), 3, hz_low(444), 3, hz_low(411), 3, hz_low(366), 3, hz_low(347), 3, hz_low(354),
+  3, hz_low(351), 3, hz_low(319), 3, hz_low(286), 3, hz_low(278), 3, hz_low(285), 3, hz_low(276),
+  3, hz_low(247), 3, hz_low(225), 3, hz_low(223), 3, hz_low(235), 3, hz_low(245), 3, hz_low(241),
+  3, hz_low(247), 3, hz_low(275), 3, hz_low(306), 3, hz_low(312), 3, hz_low(306), 3, hz_low(322),
+  3, hz_low(363), 3, hz_low(395), 3, hz_low(395), 3, hz_low(392), 3, hz_low(422), 3, hz_low(476),
+  3, hz_low(479), 3, hz_low(433), 3, hz_low(400), 1, hz_low(403), 2, hz_low(403), 3, hz_low(415),
+  3, hz_low(395), 3, hz_low(355), 3, hz_low(335), 3, hz_low(343), 3, hz_low(348), 3, hz_low(325),
+  3, hz_low(292), 3, hz_low(282), 3, hz_low(292), 3, hz_low(291), 3, hz_low(266), 3, hz_low(242),
+  3, hz_low(240), 3, hz_low(248), 3, hz_low(241), 3, hz_low(218), 3, hz_low(202), 3, hz_low(204),
+  3, hz_low(209), 3, hz_low(199),
+  SOUND_END
+};
+
+static const uint8_t high_mflayer2[] = {
+  3, hz_start(440), 3, hz_high(444), 3, hz_high(411), 3, hz_high(366), 3, hz_high(347), 3, hz_high(354),
+  3, hz_high(351), 3, hz_high(319), 3, hz_high(286), 3, hz_high(278), 3, hz_high(285), 3, hz_high(276),
+  3, hz_high(247), 3, hz_high(225), 3, hz_high(223), 3, hz_high(235), 3, hz_high(245), 3, hz_high(241),
+  3, hz_high(247), 3, hz_high(275), 3, hz_high(306), 3, hz_high(312), 3, hz_high(306), 3, hz_high(322),
+  3, hz_high(363), 3, hz_high(395), 3, hz_high(395), 3, hz_high(392), 3, hz_high(422), 3, hz_high(476),
+  3, hz_high(479), 3, hz_high(433), 3, hz_high(400), 1, hz_high(403), 2, hz_start(403), 3, hz_high(415),
+  3, hz_high(395), 3, hz_high(355), 3, hz_high(335), 3, hz_high(343), 3, hz_high(348), 3, hz_high(325),
+  3, hz_high(292), 3, hz_high(282), 3, hz_high(292), 3, hz_high(291), 3, hz_high(266), 3, hz_high(242),
+  3, hz_high(240), 3, hz_high(248), 3, hz_high(241), 3, hz_high(218), 3, hz_high(202), 3, hz_high(204),
+  3, hz_high(209), 3, hz_high(199),
+  SOUND_END
+};
+
+/**
+ * The mind flayer: two voices that slide apart and back.
+ */
+void sfx_roar_mflayer(void) {
+  play_voice(SFX_CH1, 0b01000000, env_mflayer, low_mflayer, high_mflayer, 168);
+  play_voice(SFX_CH2, 0b00000000, env_mflayer2, low_mflayer2, high_mflayer2, 162);
+}
+
+static const uint8_t env_beholder[] = {
+  20, envelope(4, 0, 0), 20, envelope(5, 0, 0), 20, envelope(6, 0, 0), 20, envelope(7, 0, 0), 20, envelope(8, 0, 0), 1, envelope(9, 0, 2),
+  SOUND_END
+};
+
+static const uint8_t low_beholder[] = {
+  2, hz_low(150), 2, hz_low(194), 2, hz_low(159), 2, hz_low(205), 2, hz_low(168), 2, hz_low(217),
+  2, hz_low(177), 2, hz_low(229), 2, hz_low(187), 2, hz_low(243), 2, hz_low(198), 2, hz_low(256),
+  2, hz_low(209), 2, hz_low(271), 2, hz_low(221), 2, hz_low(286), 2, hz_low(234), 2, hz_low(303),
+  2, hz_low(247), 2, hz_low(320), 2, hz_low(261), 2, hz_low(338), 2, hz_low(276), 2, hz_low(358),
+  2, hz_low(292), 2, hz_low(378), 2, hz_low(308), 2, hz_low(400), 2, hz_low(326), 2, hz_low(422),
+  2, hz_low(345), 2, hz_low(446), 2, hz_low(364), 2, hz_low(472), 2, hz_low(385), 2, hz_low(499),
+  2, hz_low(407), 2, hz_low(527), 2, hz_low(430), 2, hz_low(557), 2, hz_low(455), 2, hz_low(589),
+  2, hz_low(481), 2, hz_low(623), 2, hz_low(508), 2, hz_low(658), 2, hz_low(537), 2, hz_low(696),
+  2, hz_low(568), 2, hz_low(735), 2, hz_low(600), 2, hz_low(1890), 2, hz_low(1349), 2, hz_low(1529),
+  2, hz_low(1091), 2, hz_low(1237), 2, hz_low(883), 2, hz_low(1000), 2, hz_low(714), 2, hz_low(809),
+  2, hz_low(578), 2, hz_low(654), 2, hz_low(467), 2, hz_low(529), 2, hz_low(378), 2, hz_low(428),
+  2, hz_low(306), 2, hz_low(346), 2, hz_low(247), 2, hz_low(280),
+  SOUND_END
+};
+
+static const uint8_t high_beholder[] = {
+  2, hz_start(150), 2, hz_high(194), 2, hz_high(159), 2, hz_high(205), 2, hz_high(168), 2, hz_high(217),
+  2, hz_high(177), 2, hz_high(229), 2, hz_high(187), 2, hz_high(243), 2, hz_start(198), 2, hz_high(256),
+  2, hz_high(209), 2, hz_high(271), 2, hz_high(221), 2, hz_high(286), 2, hz_high(234), 2, hz_high(303),
+  2, hz_high(247), 2, hz_high(320), 2, hz_start(261), 2, hz_high(338), 2, hz_high(276), 2, hz_high(358),
+  2, hz_high(292), 2, hz_high(378), 2, hz_high(308), 2, hz_high(400), 2, hz_high(326), 2, hz_high(422),
+  2, hz_start(345), 2, hz_high(446), 2, hz_high(364), 2, hz_high(472), 2, hz_high(385), 2, hz_high(499),
+  2, hz_high(407), 2, hz_high(527), 2, hz_high(430), 2, hz_high(557), 2, hz_start(455), 2, hz_high(589),
+  2, hz_high(481), 2, hz_high(623), 2, hz_high(508), 2, hz_high(658), 2, hz_high(537), 2, hz_high(696),
+  2, hz_high(568), 2, hz_high(735), 2, hz_start(600), 2, hz_high(1890), 2, hz_high(1349), 2, hz_high(1529),
+  2, hz_high(1091), 2, hz_high(1237), 2, hz_high(883), 2, hz_high(1000), 2, hz_high(714), 2, hz_high(809),
+  2, hz_high(578), 2, hz_high(654), 2, hz_high(467), 2, hz_high(529), 2, hz_high(378), 2, hz_high(428),
+  2, hz_high(306), 2, hz_high(346), 2, hz_high(247), 2, hz_high(280),
+  SOUND_END
+};
+
+static const uint8_t env_beholder2[] = {
+  20, envelope(3, 0, 0), 20, envelope(4, 0, 0), 20, envelope(5, 0, 0), 20, envelope(6, 0, 0), 20, envelope(7, 0, 0), 1, envelope(8, 0, 2),
+  SOUND_END
+};
+
+static const uint8_t low_beholder2[] = {
+  4, hz_low(159), 4, hz_low(168), 4, hz_low(178), 4, hz_low(188), 4, hz_low(198), 4, hz_low(210),
+  4, hz_low(222), 4, hz_low(234), 4, hz_low(248), 4, hz_low(262), 4, hz_low(277), 4, hz_low(293),
+  4, hz_low(309), 4, hz_low(327), 4, hz_low(346), 4, hz_low(365), 4, hz_low(386), 4, hz_low(408),
+  4, hz_low(431), 4, hz_low(456), 4, hz_low(482), 4, hz_low(509), 4, hz_low(539), 4, hz_low(569),
+  4, hz_low(602), 4, hz_low(636), 4, hz_low(905), 4, hz_low(741), 4, hz_low(607), 4, hz_low(497),
+  4, hz_low(407), 4, hz_low(333), 4, hz_low(273), 4, hz_low(224), 4, hz_low(183),
+  SOUND_END
+};
+
+static const uint8_t high_beholder2[] = {
+  4, hz_start(159), 4, hz_high(168), 4, hz_high(178), 4, hz_high(188), 4, hz_high(198), 4, hz_start(210),
+  4, hz_high(222), 4, hz_high(234), 4, hz_high(248), 4, hz_high(262), 4, hz_start(277), 4, hz_high(293),
+  4, hz_high(309), 4, hz_high(327), 4, hz_high(346), 4, hz_start(365), 4, hz_high(386), 4, hz_high(408),
+  4, hz_high(431), 4, hz_high(456), 4, hz_start(482), 4, hz_high(509), 4, hz_high(539), 4, hz_high(569),
+  4, hz_high(602), 4, hz_start(636), 4, hz_high(905), 4, hz_high(741), 4, hz_high(607), 4, hz_high(497),
+  4, hz_high(407), 4, hz_high(333), 4, hz_high(273), 4, hz_high(224), 4, hz_high(183),
+  SOUND_END
+};
+
+static const uint8_t env_beholder_noise[] = {
+  100, envelope(3, 0, 0), 1, envelope(8, 0, 3),
+  SOUND_END
+};
+
+static const uint8_t noise_beholder[] = {
+  100, noise_freq(4, 0, 1), 12, noise_freq(3, 0, 1), 24, noise_freq(4, 0, 1),
+  SOUND_END
+};
+
+static const uint8_t trigger_beholder_noise[] = {
+  100, 0x80, 1, 0x80,
+  SOUND_END
+};
+
+/**
+ * The beholder: a stare that builds to a flash.
+ */
+void sfx_roar_beholder(void) {
+  play_voice(SFX_CH1, 0b10000000, env_beholder, low_beholder, high_beholder, 138);
+  play_voice(SFX_CH2, 0b10000000, env_beholder2, low_beholder2, high_beholder2, 134);
+  take_channel(SFX_CH4, 150);
+  NR41_REG = 0;
+  register_init(&nr42, env_beholder_noise);
+  register_init(&nr43, noise_beholder);
+  register_init(&nr44, trigger_beholder_noise);
 }
 
 void sfx_test(void) {
