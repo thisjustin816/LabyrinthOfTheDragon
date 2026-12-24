@@ -10,6 +10,7 @@
 #include "map.h"
 #include "player.h"
 #include "save.h"
+#include "music.h"
 #include "sound.h"
 
 #define MAP_MENU_X 0x00
@@ -571,6 +572,20 @@ static void update_quit_prompt(void) {
   }
 }
 
+/**
+ * Turns the music on or off and says which. The hand moves off QUIT first,
+ * where it would cover the end of the message.
+ */
+static void toggle_music(void) {
+  if (map_menu.cursor == MAP_MENU_CURSOR_QUIT) {
+    map_menu.cursor = MAP_MENU_CURSOR_RETURN;
+    update_cursor();
+  }
+  music_toggle();
+  set_menu_message(music_enabled ? "MUSIC ON" : "MUSIC OFF");
+  play_sound(sfx_menu_move);
+}
+
 void update_map_menu(void) BANKED {
   if (map_menu.state == MAP_MENU_CLOSED || map_menu.state == MAP_MENU_QUIT)
     return;
@@ -593,6 +608,11 @@ void update_map_menu(void) BANKED {
   if (was_pressed(J_START) || was_pressed(J_B)) {
     play_sound(sfx_menu_move);
     hide_map_menu();
+    return;
+  }
+
+  if (was_pressed(J_SELECT)) {
+    toggle_music();
     return;
   }
 

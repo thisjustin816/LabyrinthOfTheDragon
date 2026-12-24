@@ -40,6 +40,7 @@ LCCFLAGS = -Wm-yC -Wm-yt$(CART_TYPE) -Wl-yo$(ROM_BANKS) -Wl-ya$(RAM_BANKS) \
 PNG2BIN := ./tools/png2bin
 TABLES2C := ./tools/tables2c
 STRINGS2C := ./tools/strings2c
+MUSIC2C := ./tools/music2c
 VERSION2H := ./tools/version2h
 ROMCHECK := ./tools/romcheck
 
@@ -65,7 +66,7 @@ TILEMAP_FILES = $(wildcard $(RES_DIR)/tilemaps/%.tilemap)
 TILEPNG := $(wildcard assets/tiles/*.png)
 TILEBIN := $(subst assets/,res/,$(patsubst %.png,%.bin,$(TILEPNG)))
 
-.PHONY: all clean usage assets data rom
+.PHONY: all clean usage assets data music rom
 
 # Two passes, on purpose. SRC_FILES and DATA_FILES above are wildcards, and make
 # expands them while parsing, before any recipe runs. In a fresh clone, or after
@@ -79,7 +80,7 @@ all: assets
 
 rom: data $(BIN)
 
-assets: asset_dirs strings tables version $(TILEBIN)
+assets: asset_dirs strings tables music version $(TILEBIN)
 
 asset_dirs:
 	mkdir -p res/tiles
@@ -89,6 +90,9 @@ tables: assets/tables.csv
 
 strings: assets/strings.js
 	$(STRINGS2C)
+
+music: assets/music.js
+	$(MUSIC2C)
 
 version:
 	$(VERSION2H) $(VERSION) $(if $(RELEASE),--release)
@@ -125,6 +129,7 @@ clean:
 	rm -f res/tiles/*.bin res/tiles/manifest.json
 	rm -f res/color_tables/*.bin res/color_tables/manifest.json
 	rm -f data/strings_*bank*.c
+	rm -f data/songs.c
 	rm -f obj/*
 	rm -f src/strings.h
 	rm -f src/tables.c

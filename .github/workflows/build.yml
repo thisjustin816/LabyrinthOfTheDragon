@@ -19,6 +19,7 @@ on:
       - package-lock.json
       - tools/png2bin
       - tools/strings2c
+      - tools/music2c
       - tools/tables2c
       - tools/version2h
       - tools/common.js

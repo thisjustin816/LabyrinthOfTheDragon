@@ -19,11 +19,15 @@ Based on the original's main branch as of August 24, 2025: 1.0.5 Alpha, plus its
 - A line of story as a new game begins.
 - A hint sign for floor 4's flame-color puzzle, and a message on floor 6 when only one of the boss door's two levers is pulled.
 - A screen for an original Game Boy, which can't run the game. The cartridge is Game Boy Color only, and on a monochrome console it used to stop on a blank white screen. It now draws the title's dragon, with "Here be dragons! This labyrinth needs a Game Boy Color." across its chest.
+- Music for the title screen and credits, the labyrinth, and battles. The labyrinth's tune picks up after a battle where it left off. SELECT in the menu turns the music off or on, and the cartridge remembers the choice.
+- The dragon has its own battle tune, the title's theme at a run, and a roar.
+- Sounds for things that were silent: opening a sign and turning its pages, a locked door or chest, a stuck lever, a key or the torch out of a chest, the torch burning out, START on the title and at the end of the credits, and B on the hero screen. A solved puzzle plays a chime over the door, where it used to play the critical hit or a powerup.
 - Sound effects for the 19 abilities that made no sound when they worked ([#40](https://github.com/NesHacker/LabyrinthOfTheDragon/issues/40)). Cleave and Trip Attack sound like the fighter's attack, and Open Palm, Flurry, and Quivering Palm like the monk's strike. Attack spells and Menace play the magic hit, buffs play the powerup sound Evasion uses, and Action Surge plays a sound the game had but never used. An outright kill with Quivering Palm or Disintegrate has a sound of its own, and Trip Attack plays the fail sound against a monster immune to it.
 - Sound effects for lost turns and confused blows, which were silent. A turn lost to paralysis, fear, confusion, being knocked down, or Sleetstorm's ice plays the fail sound, and so do an escape the monsters block and a battle item you keep because it would no longer help. A confused blow plays the melee hit.
 
 ### Changed
 
+- Sounds too quiet to hear in play are louder or higher: the error buzz, walking into a wall, the fail sound, the powerup sound, big doors, and the critical hit, which was quieter than an ordinary one.
 - The dragon's defeat plays out on the map. The door behind it opens, and the stairs beyond save the game as cleared and roll the credits. The ending can be replayed from the stairs.
 - The torch burns down one step at a time instead of on a clock, so standing still or reading a sign costs nothing. A full torch lasts 32 steps at any pace, and wandering monsters leave you alone for the first 31. On the clock it went out after about 20 steps of nonstop walking, and sooner if you stopped ([#80](https://github.com/NesHacker/LabyrinthOfTheDragon/issues/80)).
 - Fleeing depends on speed. At even AGL you get away half the time. Each point of AGL you have over the fastest monster still able to chase you adds 1 in 16, and each point it has over you takes 1 in 16 away, from 1 in 8 up to 7 in 8. A blinded or frightened monster can't chase, and if none can, you always get away. A monster that runs from you makes the same roll against your AGL ([#80](https://github.com/NesHacker/LabyrinthOfTheDragon/issues/80)).
@@ -65,6 +69,7 @@ Based on the original's main branch as of August 24, 2025: 1.0.5 Alpha, plus its
 
 ### Fixed
 
+- A sound cut short by another kept playing its remaining notes over the new one.
 - The status menu named the floor above after taking a stairway down, until a fight or a reload redrew it.
 - The monk's Flurry never reached its fourth blow, and its damage wrapped around to small numbers at high levels.
 - The monk's Open Palm never got the harder hit its level 30 upgrade was written to give.

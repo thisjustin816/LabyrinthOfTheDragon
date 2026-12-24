@@ -158,7 +158,7 @@ static void on_lever_pulled(const Lever *lever) {
     lever2_flame == FLAME_GREEN &&
     lever3_flame == FLAME_BLUE
   ) {
-    play_sound(sfx_big_door_open);
+    play_sound(sfx_solved);
     open_door(DOOR_3);
     map_textbox(str_floor2_door_opens);
   } else {

@@ -15,6 +15,7 @@
 #include "main_menu.h"
 #include "map.h"
 #include "save.h"
+#include "music.h"
 #include "sound.h"
 #include "title_screen.h"
 
@@ -1312,6 +1313,7 @@ static void burn_torch(void) {
   player.torch_gauge--;
   if (player.torch_gauge == 0) {
     player.torch_color = FLAME_NONE;
+    play_sound(sfx_torch_out);
     reload_torch_gauge_palette();
   }
 }
@@ -2032,6 +2034,7 @@ static bool check_signs(void) {
   if (!sign)
     return false;
 
+  play_sound(sfx_text);
   map_textbox(sign->message);
   return true;
 }
@@ -2098,6 +2101,7 @@ static bool check_chests(void) {
 
   if (locked && chest->magic_key_unlock) {
     if (player.magic_keys == 0) {
+      play_sound(sfx_locked);
       map_textbox(str_maps_chest_key_locked);
       return true;
     }
@@ -2105,6 +2109,7 @@ static bool check_chests(void) {
     used_key = true;
     flags_chest_locked &= ~chest->id;
   } else if (locked) {
+    play_sound(sfx_locked);
     map_textbox(str_maps_chest_locked);
     return true;
   }
@@ -2312,11 +2317,13 @@ static bool check_levers(void) {
     return false;
 
   if (lever->one_shot && is_lever_on(lever->id)) {
+    play_sound(sfx_locked);
     map_textbox(str_maps_lever_one_way);
     return true;
   }
 
   if (is_lever_stuck(lever->id)) {
+    play_sound(sfx_locked);
     map_textbox(str_maps_lever_stuck);
     return true;
   }
@@ -2349,9 +2356,11 @@ static bool check_doors(void) {
       play_sound(sfx_door_unlock);
       map_textbox(str_maps_door_unlock_key);
     } else {
+      play_sound(sfx_locked);
       map_textbox(str_maps_door_locked_key);
     }
   } else {
+    play_sound(sfx_locked);
     map_textbox(str_maps_door_locked);
   }
 
@@ -2522,6 +2531,7 @@ static void initialize_world_map(void) {
 
 void init_world_map(void) NONBANKED {
   SWITCH_ROM(MAP_SYSTEM_BANK);
+  music_play(SONG_DUNGEON);
   initialize_world_map();
   execute_on_init = true;
   map_state = MAP_STATE_WAITING;
@@ -2534,6 +2544,7 @@ void return_from_battle(void) NONBANKED {
     move_direction = HERE;
     set_move_vram_bg_priority(local_tiles->attr);
   }
+  music_resume(SONG_DUNGEON);
   map_fade_in(MAP_STATE_WAITING);
 }
 
@@ -2553,6 +2564,7 @@ void return_from_death(void) NONBANKED {
   set_active_floor(&bank_floor1);
   execute_on_init = true;
   initialize_world_map();
+  music_play(SONG_DUNGEON);
 
   map_fade_in(MAP_STATE_WAITING);
 }
@@ -2678,6 +2690,7 @@ void update_map(void) {
     return;
   case MAP_STATE_INITIATE_BATTLE:
     init_timer(battle_wait_timer, 30);
+    music_pause();
     play_sound(sfx_start_battle);
     map_fade_out(MAP_STATE_START_BATTLE);
     return;

@@ -36,7 +36,7 @@ To erase a file, choose ERASE, then the file, then YES. An erased file can't be 
 | A | Use what's in front of you | Confirm |
 | B | None | Cancel |
 | START | Open the menu | None |
-| SELECT | None | None |
+| SELECT | In the menu, turn the music off or on | None |
 
 To read a sign, open a chest, pull a lever, or challenge a monster, face it and press A.
 
@@ -132,6 +132,8 @@ Press START on the map to open the menu. It shows your hero's level, experience,
 - **ITEMS** lets you use a Potion, an Ether, or an Elixir.
 - **SAVE** saves your progress.
 - **QUIT** goes back to the title screen without saving.
+
+Press SELECT in the menu to turn the music off or on. The cartridge remembers your choice.
 
 The top of the screen shows your torch's flame and the magic keys you're carrying.
 

@@ -453,7 +453,7 @@ static bool on_elite_encounter(void) {
 static bool on_npc_action(const NPC *npc) {
   switch (npc->id) {
   case NPC_1:
-    play_sound(sfx_monster_attack2);
+    play_sound(sfx_dragon_roar);
     map_textbox_with_action(str_floor8_boss, on_boss_encounter);
     return true;
   case NPC_2:

@@ -7,6 +7,7 @@
 #include "core.h"
 #include "hero_select.h"
 #include "main_menu.h"
+#include "music.h"
 #include "sound.h"
 #include "title_screen.h"
 
@@ -183,6 +184,7 @@ uint8_t neshacker_palette_idx;
 Tilemap neshacker_presents_tilemap = { 12, 3, 1, tilemap_neshacker_presents };
 
 void init_neshacker_presents(void) {
+  music_stop();
   move_win(7, 0);
 
   // Draw the tilemap
@@ -474,6 +476,7 @@ void init_main_title(void) {
   core.load_sprite_palette(main_fg_palettes, 0, 2);
 
   play_sound(sfx_title_fire);
+  music_play(SONG_TITLE);
   main_title_state = MAIN_FIRE;
   init_fire_animation();
 
@@ -498,6 +501,7 @@ void update_main_title(void) NONBANKED {
     update_smoke_animation();
 
     if (was_pressed(J_START)) {
+      play_sound(sfx_hero_selected);
       DISPLAY_OFF;
       clear_sprites();
       game_state = GAME_STATE_SAVE_SELECT;

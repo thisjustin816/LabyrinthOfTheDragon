@@ -5,11 +5,13 @@
 
 bool chest_add_magic_key(Chest *chest) {
   if (is_chest_locked(chest->id)) {
+    play_sound(sfx_locked);
     map_textbox(str_maps_chest_locked);
     return false;
   } else {
     player.got_magic_key = true;
     player.magic_keys++;
+    play_sound(sfx_found);
     map_textbox(str_maps_get_magic_key);
   }
   return true;
@@ -17,12 +19,14 @@ bool chest_add_magic_key(Chest *chest) {
 
 bool chest_add_torch(Chest *chest) {
   if (is_chest_locked(chest->id)) {
+    play_sound(sfx_locked);
     map_textbox(str_maps_chest_locked);
     return false;
   } else if (player.has_torch) {
     map_textbox(str_maps_already_has_torch);
   } else {
     player.has_torch = true;
+    play_sound(sfx_found);
     map_textbox(str_maps_get_torch);
   }
   return true;

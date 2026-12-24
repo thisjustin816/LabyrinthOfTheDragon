@@ -157,12 +157,14 @@ void on_pulled(const Lever *lever) {
       light_sconce(SCONCE_4, FLAME_GREEN);
     }
 
-    if (is_lever_on(LEVER_2) && is_lever_on(LEVER_3))
+    if (is_lever_on(LEVER_2) && is_lever_on(LEVER_3)) {
+      play_sound(sfx_solved);
       open_door(DOOR_8);
+    }
     break;
   case LEVER_4:
     map_textbox(str_floor2_door_opens);
-    play_sound(sfx_monster_critical);
+    play_sound(sfx_big_door_open);
     open_door(DOOR_1);
     break;
   }

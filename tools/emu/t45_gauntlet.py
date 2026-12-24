@@ -89,6 +89,7 @@ g.wr16(MON0 + M_HP, 1)
 g.wr16(MON0 + M_TARGET_HP, 1)
 result = resolve_battle(g)
 dismiss_after_win(g)
+g.tick(2)                            # the win's callback repaints on the map's next frame
 chk("T45 the goblin falls", result == "victory" and g.pos() == goblin, f"result={result} pos={g.pos()}")
 tile, pals = drawn(g, goblin)
 chk("T45 the beaten goblin's bones stay, in the floor's colors", tile == BONES and pals == [DIM],
