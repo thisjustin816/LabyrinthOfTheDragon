@@ -48,7 +48,7 @@ Each elite from floor 2 to floor 6 teaches your class its next ability, in order
 | Evasion | start | Dodges 1 attack in 2, 5 in 8 from level 31, 3 in 4 from level 55. A dodged attack's side effects miss too. Also raises AGL for 2 turns; from level 36 the boost is larger and lasts 3 turns, and from 55 it's larger again. |
 | Open Palm | floor 2 | Knocks the foe down 2 times in 8, 3 in 8 from level 31, 4 in 8 from level 53, but never the dragon or the gelatinous cube. The knockdown lasts 2 turns, 3 from level 31. Hits harder from level 30, and much harder from 53. |
 | Still Mind | floor 3 | |
-| Flurry | floor 4 | Two blows, added together. Three from level 51, four from level 57. Each blow hits harder from level 30, and again from 53. |
+| Flurry | floor 4 | Two blows, added together. Each blow hits harder from level 30. |
 | Diamond Body | floor 5 | Its DEF boost is stronger from level 51 |
 | Quivering Palm | floor 6 | Kills outright 1 time in 8, 2 in 8 from level 51, 3 in 8 from level 57 |
 

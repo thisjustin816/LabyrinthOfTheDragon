@@ -1,22 +1,15 @@
-"""T31 - Flurry of Blows lands four blows past level 56, and its damage fits.
-Open Palm steps up a damage tier at level 30.
+"""T31 - Flurry of Blows is two blows at every level, and Open Palm is one. Both
+step up a damage tier at level 30.
 
-monk_flurry() multiplies one blow's base damage by the blow count: two, three
-past level 50, four past level 56. Each trial fights floor 2's bugbear from one
-savestate and one battle seed, so both casts roll the same d16, once at level 57
-and once at level 56. AGL is raised until both clamp to attack level 99, which
-gives both the same blow, player_dmg[S_TIER][98] = 1150 (src/tables.c), so the
-two damage lines come out 4:3.
+Each trial fights floor 2's bugbear from one savestate and one battle seed, so
+every cast in it rolls the same d16. AGL 70 clamps levels 29, 30, and 57 all to
+attack level 99, so the only difference between the casts is the tier,
+player_dmg[B_TIER][98] = 732 against player_dmg[A_TIER][98] = 941 (src/tables.c).
+Flurry at level 57 has to print the same line as at level 30: more blows or a
+higher tier there would let it fell the dragon in one turn.
 
-Four blows at that base is 4600, and calc_damage() multiplies it by a roll
-modifier of up to 20 (damage_roll_modifier, data/bank05.c) before dividing by
-16. The product needs 17 bits, so each line is checked against the exact values
-the modifiers allow, not a range a wrapped result could still land in.
-
-Open Palm has the same B, A, S ladder as Flurry, stepping at 30 and 53. The
-same trick checks the first step: AGL 70 clamps levels 29 and 30 both to
-attack level 99, so the only difference between the two casts is the tier,
-player_dmg[B_TIER][98] = 732 against player_dmg[A_TIER][98] = 941.
+Each line is checked against the exact values calc_damage()'s roll modifiers
+allow (damage_roll_modifier, data/bank05.c), not a range.
 """
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "playtest"))
@@ -31,24 +24,23 @@ SEED = SYM["__rand_seed"]
 MON0 = SYM["encounter"] + 1
 M_MAX_HP, M_HP, M_TARGET_HP, M_PARAMETER = 12, 14, 16, 58
 M_IMMUNE, M_RESIST, M_VULN = 30, 31, 32
-BLOW = 1150                          # player_dmg[S_TIER][98], src/tables.c
 MODIFIERS = (12, 13, 13, 14, 14, 15, 15, 16, 16, 17, 17, 18, 18, 19, 19, 20)
-HIGH_AGL = 50                        # 56 + 50 and 57 + 50 both clamp to 99
-PALM_AGL = 70                        # 29 + 70 and 30 + 70 both clamp to 99
-PALM_B, PALM_A = 732, 941            # player_dmg[B_TIER][98], player_dmg[A_TIER][98]
+HIGH_AGL = 70                        # 29 + 70, 30 + 70, and 57 + 70 all clamp to 99
+BLOW_B, BLOW_A = 732, 941            # player_dmg[B_TIER][98], player_dmg[A_TIER][98]
 SEEDS = [0x1D3B + 0x2F11 * k & 0xFFFF for k in range(8)]
 
 
-def lines(blows):
-    """Every damage line `blows` blows can print, mapped to its modifier."""
-    return {BLOW * blows * m // 16: m for m in MODIFIERS}
+def lines(base):
+    """Every damage line a base damage can print, mapped to its modifier."""
+    return {base * m // 16: m for m in MODIFIERS}
 
-def set_up(g, level, agl=HIGH_AGL):
+
+def set_up(g, level):
     """The level under test at attack level 99, full bars, and a bugbear that
     can't die, resist, or roar the monk into shivering instead of attacking."""
     g.wr8(PL + POFF["level"], level)
-    g.wr8(PL + POFF["agl_base"], agl)
-    g.wr8(PL + POFF["agl"], agl)
+    g.wr8(PL + POFF["agl_base"], HIGH_AGL)
+    g.wr8(PL + POFF["agl"], HIGH_AGL)
     for off in ("hp", "max_hp", "sp", "max_sp"):
         g.wr16(PL + POFF[off], 200)
     for off in (M_MAX_HP, M_HP, M_TARGET_HP):
@@ -83,51 +75,45 @@ chk("T31 the monk reaches the bugbear fight", g.wait_for(lambda: at_menu(g), 180
     f"gs={g.gs()}")
 save_checkpoint(g, "t31_menu.state")
 
-three, four = lines(3), lines(4)
-trials = []
-for seed in SEEDS:
-    load_checkpoint(g, "t31_menu.state")
-    g.wr16(SEED, seed)
-    set_up(g, 57)
-    save_checkpoint(g, "t31_trial.state")
-    at_57 = ability_damage(g, FLURRY, ("flurry",))
-    load_checkpoint(g, "t31_trial.state")
-    set_up(g, 56)
-    at_56 = ability_damage(g, FLURRY, ("flurry",))
-    trials.append((seed, at_57, at_56))
 
-palm_b = {PALM_B * m // 16: m for m in MODIFIERS}
-palm_a = {PALM_A * m // 16: m for m in MODIFIERS}
-palms = []
-for seed in SEEDS:
-    load_checkpoint(g, "t31_menu.state")
-    g.wr16(SEED, seed)
-    set_up(g, 30, PALM_AGL)
-    save_checkpoint(g, "t31_palm.state")
-    at_30 = ability_damage(g, OPEN_PALM, ("palm", "trip"))
-    load_checkpoint(g, "t31_palm.state")
-    set_up(g, 29, PALM_AGL)
-    at_29 = ability_damage(g, OPEN_PALM, ("palm", "trip"))
-    palms.append((seed, at_30, at_29))
+
+def same_roll(row, words, levels):
+    """One tuple per seed: the seed, then the ability's damage at each level."""
+    trials = []
+    for seed in SEEDS:
+        load_checkpoint(g, "t31_menu.state")
+        g.wr16(SEED, seed)
+        save_checkpoint(g, "t31_trial.state")
+        damage = []
+        for level in levels:
+            load_checkpoint(g, "t31_trial.state")
+            set_up(g, level)
+            damage.append(ability_damage(g, row, words))
+        trials.append((seed, *damage))
+    return trials
+
+
+flurries = same_roll(FLURRY, ("flurry",), (29, 30, 57))
+palms = same_roll(OPEN_PALM, ("palm", "trip"), (29, 30))
 g.close()
 
-print("(seed, level 57 damage, level 56 damage):", trials)
-landed = [(s, a, b) for s, a, b in trials if a is not None and b is not None]
-chk("T31 most trials land both casts", len(landed) >= 6, f"{len(landed)}/{len(trials)}")
-chk("T31 at level 56 every line is three blows: 3 x 1150 x modifier / 16",
-    landed and all(b in three for _, _, b in landed), str(landed))
-chk("T31 at level 57 every line is four blows: 4 x 1150 x modifier / 16",
-    landed and all(a in four for _, a, _ in landed), str(landed))
-chk("T31 each pair rolled the same modifier, so the lines are 4:3",
-    landed and all(a in four and four[a] == three.get(b) for _, a, b in landed), str(landed))
-chk("T31 the seeds include rolls whose four-blow product overflows 16 bits",
-    any(BLOW * 4 * three.get(b, 0) > 0xFFFF for _, _, b in landed), str(landed))
+print("(seed, Flurry at 29, at 30, at 57):", flurries)
+landed = [t for t in flurries if None not in t]
+two_b, two_a = lines(BLOW_B * 2), lines(BLOW_A * 2)
+chk("T31 most Flurry trials land every cast", len(landed) >= 6, f"{len(landed)}/{len(flurries)}")
+chk("T31 Flurry at level 29 is two B tier blows: 2 x 732 x modifier / 16",
+    landed and all(b in two_b for _, b, _, _ in landed), str(landed))
+chk("T31 Flurry at level 30 is two A tier blows: 2 x 941 x modifier / 16, same modifier",
+    landed and all(a in two_a and two_a[a] == two_b.get(b) for _, b, a, _ in landed), str(landed))
+chk("T31 Flurry at level 57 deals what it deals at level 30",
+    landed and all(late == a for _, _, a, late in landed), str(landed))
 
-print("(seed, Open Palm at 30, Open Palm at 29):", palms)
-palm_landed = [(s, a, b) for s, a, b in palms if a is not None and b is not None]
+print("(seed, Open Palm at 29, at 30):", palms)
+palm_landed = [t for t in palms if None not in t]
+one_b, one_a = lines(BLOW_B), lines(BLOW_A)
 chk("T31 most Open Palm trials land both casts", len(palm_landed) >= 6, f"{len(palm_landed)}/{len(palms)}")
 chk("T31 Open Palm at level 29 is a B tier blow: 732 x modifier / 16",
-    palm_landed and all(b in palm_b for _, _, b in palm_landed), str(palm_landed))
+    palm_landed and all(b in one_b for _, b, _ in palm_landed), str(palm_landed))
 chk("T31 Open Palm at level 30 is an A tier blow: 941 x modifier / 16, same modifier",
-    palm_landed and all(a in palm_a and palm_a[a] == palm_b.get(b) for _, a, b in palm_landed), str(palm_landed))
+    palm_landed and all(a in one_a and one_a[a] == one_b.get(b) for _, b, a in palm_landed), str(palm_landed))
 chk.summary()

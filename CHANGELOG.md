@@ -66,12 +66,12 @@ Based on the original's main branch as of August 24, 2025: 1.0.5 Alpha, plus its
 - The mind flayer and the beholder start their battles at full HP, with their stat bonuses in place. The mind flayer's HP is figured at its own strength, not always the highest.
 - Floor 7's elite gives a haste potion, an ATK up, and a DEF up instead of only a haste potion. The elites before it each teach an ability, and a single potion paid no more than a chest on the same floor.
 - Ability upgrades set for levels 61 to 81 arrive between levels 51 and 57. XP runs out around level 57, so the old levels took many extra runs to reach, and five of them couldn't be reached at all.
+- The monk's Flurry is always two blows, and its last damage upgrade is at level 30. With its later upgrades moved down to levels 51 to 57, it could kill the dragon in one turn, for less SP than Quivering Palm.
 
 ### Fixed
 
 - A sound cut short by another kept playing its remaining notes over the new one.
 - The status menu named the floor above after taking a stairway down, until a fight or a reload redrew it.
-- The monk's Flurry never reached its fourth blow, and its damage wrapped around to small numbers at high levels.
 - The monk's Open Palm never got the harder hit its level 30 upgrade was written to give.
 - The monk's Open Palm could trip a displacer beast that phased out of the blow.
 - A blow the displacer beast phased out of played the hit sound instead of the miss sound.

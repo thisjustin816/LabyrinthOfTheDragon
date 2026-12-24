@@ -78,7 +78,7 @@ numbered in the order they were written:
 | t28 | a cured confusion staying cured against Extract Brain right away |
 | t29 | an ability's buff lasting the fight and giving way to a stronger potion, and the player's status icons on the stat box's own background |
 | t30 | a battle item leaving the bag on its own turn, not at the menu, a kept item playing the fail sound, and a Remedy that cures playing the healing sound |
-| t31 | the monk's Flurry landing four blows past level 56, with damage that fits in 16 bits, and Open Palm's damage tier stepping up at level 30 |
+| t31 | the monk's Flurry landing two blows at every level, and Flurry's and Open Palm's damage tier stepping up at level 30 |
 | t32 | a critical hit still doubling on a weakness, ignoring resistance, and never doubling a basic attack |
 | t33 | a death knight rising from any killing blow: outright kills, area attacks, and single hits |
 | t34 | a stat lowered for a monster's roll staying itself past 99 and 127 |
