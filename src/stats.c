@@ -105,8 +105,8 @@ bool roll_attack_player(uint8_t atk, uint8_t def) BANKED {
 }
 
 uint16_t calc_damage(uint8_t d16_roll, uint16_t base_dmg) BANKED {
-  // Compute in 32 bits. A high-level monk's Flurry passes a base of up to 4600,
-  // and 4600 times the top modifier of 20 is 92000, too big for a uint16_t.
+  // Compute in 32 bits. The top modifier is 20, so a base above 3276 would
+  // overflow a uint16_t.
   uint32_t d = base_dmg;
   d *= damage_roll_modifier[d16_roll & 0x0F];
   d /= 16;

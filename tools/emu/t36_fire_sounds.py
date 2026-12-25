@@ -1,11 +1,12 @@
-"""T36 - the dragon's fire breath roars with the title screen's fire, and no
-other fire attack does.
+"""T36 - the dragon's fire breath and its frightening roar sound like the title
+screen's fire, and no other fire attack does.
 
 damage_player() picks the sound for a blow it lands: the melee hit for
 physical damage and the magic hit for everything else, fire included, with a
 critical keeping the critical sound. The dragon's fire breath then swaps in
 the title screen's dragon fire (sfx_title_fire) on a landed breath, critical
-or not, while its half-damage dodge keeps the miss sound. The kobold's spit,
+or not, while its half-damage dodge keeps the miss sound, and so does a roar
+the hero stands up to. The kobold's spit,
 the death knight's hellfire orb, and the sorcerer's Fireball keep the magic
 hit.
 
@@ -121,9 +122,9 @@ D.engage(g, "t36 dragon")
 g.wait_for(lambda: at_menu(g), 600)          # engage() only waits for gs()==BATTLE
 keep_alive(g); D.keep_up(g)
 start = io.BytesIO(); g.pb.save_state(start)
-breaths, dodges = [], []
+breaths, dodges, scares, resists = [], [], [], []
 for trial, seed in enumerate(SEEDS):
-    if len(breaths) >= 2:
+    if len(breaths) >= 2 and scares and resists:
         break
     start.seek(0); g.pb.load_state(start)
     g.wr16(SEED, seed)
@@ -135,18 +136,26 @@ for trial, seed in enumerate(SEEDS):
         for pre, post, sfx in fight(g):
             if "exhales" in pre:
                 (dodges if post.startswith("You dodge") else breaths).append((pre, post, sfx))
-        if len(breaths) >= 2:
+            if "towers above" in pre:
+                (scares if "you fear" in post else resists).append((pre, post, sfx))
+        if len(breaths) >= 2 and scares and resists:
             break
 
 print(f"fire breath over {trial + 1} seeds")
 print("breaths:", breaths[:4])
 print("dodges:", dodges[:4])
+print("scares:", scares[:4])
+print("resists:", resists[:4])
 chk("T36 the dragon's fire breath landed at least twice", len(breaths) >= 2,
     f"{len(breaths)} breaths, {len(dodges)} dodges")
 chk("T36 a landed breath plays the title screen's fire, critical or not",
     breaths and all(sfx == SFX_FIRE for _, _, sfx in breaths), str(breaths[:4]))
 chk("T36 every dodged breath seen keeps the miss sound",
     all(sfx == SFX_MISS for _, _, sfx in dodges), f"{len(dodges)} dodges {dodges[:4]}")
+chk("T36 a roar that frightens the hero plays it too",
+    scares and all(sfx == SFX_FIRE for _, _, sfx in scares), str(scares[:4]))
+chk("T36 a roar the hero stands up to keeps the miss sound",
+    resists and all(sfx == SFX_MISS for _, _, sfx in resists), str(resists[:4]))
 g.close()
 
 

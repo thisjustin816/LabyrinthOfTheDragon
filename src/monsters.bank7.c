@@ -397,7 +397,7 @@ static void dragon_take_turn(Monster *monster) {
 
     if (scared) {
       sprintf(battle_post_message, str_monster2_dragon_fright_hit);
-      SFX_MAGIC;
+      SFX_FIRE;
     }
     else {
       sprintf(battle_post_message, str_monster2_dragon_fright_miss);

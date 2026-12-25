@@ -797,21 +797,9 @@ void monk_flurry(void) {
     return;
   }
 
-  uint8_t attacks = 2;
-  if (player.level > 50)
-    attacks = 3;
-  if (player.level > 56)
-    attacks = 4;
-
-  PowerTier damage_tier = B_TIER;
-  if (player.level >= 53)
-    damage_tier = S_TIER;
-  else if (player.level >= 30)
-    damage_tier = A_TIER;
-
-  uint8_t attack_level = level_offset(player.level, player.agl);
-  uint16_t base_dmg = get_player_damage(attack_level, damage_tier);
-  base_dmg *= attacks;
+  const PowerTier damage_tier = player.level >= 30 ? A_TIER : B_TIER;
+  const uint8_t attack_level = level_offset(player.level, player.agl);
+  const uint16_t base_dmg = get_player_damage(attack_level, damage_tier) * 2;
 
   if (damage_monster(base_dmg, DAMAGE_PHYSICAL))
     SFX_MONK_STRIKE;

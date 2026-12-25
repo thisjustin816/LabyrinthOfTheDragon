@@ -20,7 +20,8 @@ Based on the original's main branch as of August 24, 2025: 1.0.5 Alpha, plus its
 - A hint sign for floor 4's flame-color puzzle, and a message on floor 6 when only one of the boss door's two levers is pulled.
 - A screen for an original Game Boy, which can't run the game. The cartridge is Game Boy Color only, and on a monochrome console it used to stop on a blank white screen. It now draws the title's dragon, with "Here be dragons! This labyrinth needs a Game Boy Color." across its chest.
 - Music for the title screen and credits, the labyrinth, and battles. The labyrinth's tune picks up after a battle where it left off. SELECT in the menu turns the music off or on, and the cartridge remembers the choice.
-- The dragon has its own battle tune, the title's theme at a run, and a roar.
+- The dragon has its own battle tune, the title's theme at a run.
+- Every boss opens its fight with a roar of its own, from the goblin's growl to the beholder's stare. The dragon roars with the title screen's fire, and again when it frightens you. They used to share two sounds with ordinary attacks.
 - Sounds for things that were silent: opening a sign and turning its pages, a locked door or chest, a stuck lever, a key or the torch out of a chest, the torch burning out, START on the title and at the end of the credits, and B on the hero screen. A solved puzzle plays a chime over the door, where it used to play the critical hit or a powerup.
 - Sound effects for the 19 abilities that made no sound when they worked ([#40](https://github.com/NesHacker/LabyrinthOfTheDragon/issues/40)). Cleave and Trip Attack sound like the fighter's attack, and Open Palm, Flurry, and Quivering Palm like the monk's strike. Attack spells and Menace play the magic hit, buffs play the powerup sound Evasion uses, and Action Surge plays a sound the game had but never used. An outright kill with Quivering Palm or Disintegrate has a sound of its own, and Trip Attack plays the fail sound against a monster immune to it.
 - Sound effects for lost turns and confused blows, which were silent. A turn lost to paralysis, fear, confusion, being knocked down, or Sleetstorm's ice plays the fail sound, and so do an escape the monsters block and a battle item you keep because it would no longer help. A confused blow plays the melee hit.
@@ -66,12 +67,12 @@ Based on the original's main branch as of August 24, 2025: 1.0.5 Alpha, plus its
 - The mind flayer and the beholder start their battles at full HP, with their stat bonuses in place. The mind flayer's HP is figured at its own strength, not always the highest.
 - Floor 7's elite gives a haste potion, an ATK up, and a DEF up instead of only a haste potion. The elites before it each teach an ability, and a single potion paid no more than a chest on the same floor.
 - Ability upgrades set for levels 61 to 81 arrive between levels 51 and 57. XP runs out around level 57, so the old levels took many extra runs to reach, and five of them couldn't be reached at all.
+- The monk's Flurry is always two blows, and its last damage upgrade is at level 30. With its later upgrades moved down to levels 51 to 57, it could kill the dragon in one turn, for less SP than Quivering Palm.
 
 ### Fixed
 
 - A sound cut short by another kept playing its remaining notes over the new one.
 - The status menu named the floor above after taking a stairway down, until a fight or a reload redrew it.
-- The monk's Flurry never reached its fourth blow, and its damage wrapped around to small numbers at high levels.
 - The monk's Open Palm never got the harder hit its level 30 upgrade was written to give.
 - The monk's Open Palm could trip a displacer beast that phased out of the blow.
 - A blow the displacer beast phased out of played the hit sound instead of the miss sound.

@@ -66,12 +66,12 @@ typedef struct GauntletFight {
 #define FLOOR_PALETTE 2
 
 static const GauntletFight gauntlet[GAUNTLET_FIGHT_COUNT] = {
-  { MINI_BOSS_GOBLIN, 2, 27, str_floor_common_growl, sfx_monster_attack1 },
-  { MINI_BOSS_OWLBEAR, 14, 27, str_floor2_boss_msg, sfx_monster_attack2 },
-  { MINI_BOSS_GCUBE, 3, 22, str_floor3_boss, sfx_monster_attack2 },
-  { MINI_BOSS_DBEAST, 13, 22, str_floor4_boss, sfx_monster_attack2 },
-  { MINI_BOSS_DKNIGHT, 4, 17, str_floor5_boss, sfx_monster_attack2 },
-  { MINI_BOSS_MFLAYER, 12, 17, str_floor6_boss, sfx_monster_attack2 },
+  { MINI_BOSS_GOBLIN, 2, 27, str_floor_common_growl, sfx_roar_goblin },
+  { MINI_BOSS_OWLBEAR, 14, 27, str_floor2_boss_msg, sfx_roar_owlbear },
+  { MINI_BOSS_GCUBE, 3, 22, str_floor3_boss, sfx_roar_gcube },
+  { MINI_BOSS_DBEAST, 13, 22, str_floor4_boss, sfx_roar_dbeast },
+  { MINI_BOSS_DKNIGHT, 4, 17, str_floor5_boss, sfx_roar_dknight },
+  { MINI_BOSS_MFLAYER, 12, 17, str_floor6_boss, sfx_roar_mflayer },
 };
 
 uint8_t mini_bosses_defeated = 0;
@@ -453,7 +453,7 @@ static bool on_elite_encounter(void) {
 static bool on_npc_action(const NPC *npc) {
   switch (npc->id) {
   case NPC_1:
-    play_sound(sfx_dragon_roar);
+    play_sound(sfx_title_fire);
     map_textbox_with_action(str_floor8_boss, on_boss_encounter);
     return true;
   case NPC_2:

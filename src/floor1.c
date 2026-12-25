@@ -244,7 +244,7 @@ static bool on_npc_action(const NPC *npc) {
     return true;
   }
 
-  play_sound(sfx_monster_attack1);
+  play_sound(sfx_roar_goblin);
   map_textbox_with_action(str_floor_common_growl, boss_encounter);
   return true;
 }
